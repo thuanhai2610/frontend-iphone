@@ -19,12 +19,11 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
           throw new Error('Không tìm thấy token xác thực. Vui lòng đăng nhập lại.')
         }
 
-        const response = await fetch(`${API_BASE_URL}/order/dashboard`, {
+        const response = await fetch(`${API_BASE_URL}/admin/dashboard`, {
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${token}`,
-            // Hoặc có thể là 'x-auth-token': token tùy thuộc vào API
           },
         })
         
@@ -41,9 +40,8 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
       } catch (err) {
         setError(err instanceof Error ? err.message : 'An error occurred')
         
-        // Nếu lỗi xác thực, có thể redirect về trang login
         if (err instanceof Error && err.message.includes('Token')) {
-          // window.location.href = '/login'
+          window.location.href = '/login'
           console.error('Authentication error:', err.message)
         }
       } finally {
@@ -81,7 +79,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
       <div className="flex items-center justify-center min-h-96">
         <div className="flex flex-col items-center space-y-4">
           <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-purple-500"></div>
-          <p className="text-gray-400 text-lg">Đang tải dữ liệu...</p>
+          <p className="text-gray-400 text-lg">Loading...</p>
         </div>
       </div>
     )
@@ -91,7 +89,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
     return (
       <div className="flex items-center justify-center min-h-96">
         <div className="bg-red-900/20 border border-red-500/50 rounded-lg p-8 max-w-md">
-          <h3 className="text-red-400 text-lg font-semibold mb-2">Lỗi tải dữ liệu</h3>
+          <h3 className="text-red-400 text-lg font-semibold mb-2">Fail to load value</h3>
           <p className="text-gray-300">{error}</p>
         </div>
       </div>
@@ -105,7 +103,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
           Admin Dashboard
         </h1>
         <div className="absolute -top-2 -left-2 w-16 h-16 bg-gradient-to-r from-purple-600/20 to-cyan-600/20 rounded-full blur-xl"></div>
-        <p className="text-gray-400 text-base">Tổng quan về cửa hàng iPhone của bạn</p>
+        <p className="text-gray-400 text-base">Overview of your iPhone store</p>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <div className="group relative">
@@ -113,7 +111,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
           <div className="relative bg-gray-900 p-6 rounded-xl border border-gray-800 hover:border-purple-500/50 transition-all duration-300">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-400 mb-2">Tổng sản phẩm</p>
+                <p className="text-sm text-gray-400 mb-2">Total product</p>
                 <p className="text-2xl font-bold text-white">{dashboardData?.totalProduct}</p>
               </div>
               <div className="bg-gradient-to-r from-purple-500 to-blue-500 p-3 rounded-full">
@@ -128,7 +126,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
           <div className="relative bg-gray-900 p-6 rounded-xl border border-gray-800 hover:border-green-500/50 transition-all duration-300">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-400 mb-2">Tổng đơn hàng</p>
+                <p className="text-sm text-gray-400 mb-2">Total orders</p>
                 <p className="text-2xl font-bold text-white">{dashboardData?.totalOrder}</p>
               </div>
               <div className="bg-gradient-to-r from-green-500 to-teal-500 p-3 rounded-full">
@@ -143,7 +141,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
           <div className="relative bg-gray-900 p-6 rounded-xl border border-gray-800 hover:border-pink-500/50 transition-all duration-300">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-400 mb-2">Khách hàng</p>
+                <p className="text-sm text-gray-400 mb-2">Customer</p>
                 <p className="text-2xl font-bold text-white">{dashboardData?.totalUser}</p>
               </div>
               <div className="bg-gradient-to-r from-pink-500 to-purple-500 p-3 rounded-full">
@@ -158,7 +156,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
           <div className="relative bg-gray-900 p-6 rounded-xl border border-gray-800 hover:border-yellow-500/50 transition-all duration-300">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-400 mb-2">Doanh thu</p>
+                <p className="text-sm text-gray-400 mb-2">Revenue</p>
                 <p className="text-xl font-bold text-white">{formatCurrency(dashboardData?.revenue.totalRevenueDashboard || 0)}</p>
               </div>
               <div className="bg-gradient-to-r from-yellow-500 to-orange-500 p-3 rounded-full">
@@ -174,7 +172,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
             <div className="bg-gradient-to-r from-purple-500 to-blue-500 p-2 rounded-lg">
               <TrendingUp className="w-5 h-5 text-white" />
             </div>
-            <h3 className="text-xl font-semibold text-white">Doanh thu theo ngày</h3>
+            <h3 className="text-xl font-semibold text-white">Revenue to day</h3>
           </div>
           <ResponsiveContainer width="100%" height={300}>
             <LineChart data={chartData}>
@@ -211,7 +209,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
             <div className="bg-gradient-to-r from-green-500 to-teal-500 p-2 rounded-lg">
               <Star className="w-5 h-5 text-white" />
             </div>
-            <h3 className="text-lg font-semibold text-white">Sản phẩm bán chạy</h3>
+            <h3 className="text-lg font-semibold text-white">Best selling product</h3>
           </div>
           <ResponsiveContainer width="100%" height={300}>
             <PieChart>
@@ -245,7 +243,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
           <div className="bg-gradient-to-r from-cyan-500 to-blue-500 p-2 rounded-lg">
             <BarChart className="w-5 h-5 text-white" />
           </div>
-          <h3 className="text-xl font-semibold text-white">Số đơn hàng theo ngày</h3>
+          <h3 className="text-xl font-semibold text-white">Number of orders per day</h3>
         </div>
         <ResponsiveContainer width="100%" height={250}>
           <BarChart data={chartData}>
@@ -276,16 +274,16 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
           <div className="bg-gradient-to-r from-purple-500 to-pink-500 p-2 rounded-lg">
             <Zap className="w-5 h-5 text-white" />
           </div>
-          <h3 className="text-xl font-semibold text-white">Chi tiết sản phẩm bán chạy</h3>
+          <h3 className="text-xl font-semibold text-white">Best selling product details</h3>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
               <tr className="border-b border-gray-700">
-                <th className="text-left py-4 px-6 text-gray-400 font-medium">Sản phẩm</th>
-                <th className="text-left py-4 px-6 text-gray-400 font-medium">Dung lượng</th>
-                <th className="text-left py-4 px-6 text-gray-400 font-medium">Đã bán</th>
-                <th className="text-left py-4 px-6 text-gray-400 font-medium">Thao tác</th>
+                <th className="text-left py-4 px-6 text-gray-400 font-medium">Product</th>
+                <th className="text-left py-4 px-6 text-gray-400 font-medium">Storage</th>
+                <th className="text-left py-4 px-6 text-gray-400 font-medium">Selled</th>
+                <th className="text-left py-4 px-6 text-gray-400 font-medium">Action</th>
               </tr>
             </thead>
             <tbody>

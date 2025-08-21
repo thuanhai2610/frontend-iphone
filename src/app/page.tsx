@@ -1,76 +1,106 @@
-// src/app/page.tsx
-/* eslint-disable */
-'use client'
+"use client";
 
-import { useState, useEffect } from 'react'
-import Header from '@/components/Header'
-import Footer from '@/components/Footer'
-import { ArrowRight, Shield, Truck, Star, Phone } from 'lucide-react'
-import Link from 'next/link'
-import { ProductList } from '@/components/ProductList'
+import Footer from "@/components/Footer";
+import Header from "@/components/Header";
+import { ProductList } from "@/components/ProductList";
+import { TopCustomers } from "@/components/TopUser";
+import { ArrowRight, Phone, Shield, Star, Truck } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import toast from 'react-hot-toast';
 
-
-const api = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3001';
 export default function Home() {
-  const [_loading, setLoading] = useState<boolean>(true)
-  const [_error, setError] = useState<string | null>(null)
-  const [_token, setToken] = useState<string | null>(null)
+  const [_loading, setLoading] = useState<boolean>(true);
+  const [_error, setError] = useState<string | null>(null);
+  const [_token, setToken] = useState<string | null>(null);
+  const API_BASE_URL =
+    process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3001";
 
   useEffect(() => {
     const fetchProfile = async () => {
-      const token = localStorage.getItem('token')
-      console.log(token)
-      setToken(token)
-      try {
-        setLoading(true)
-        const response = await fetch(`${api}/user/me`, {
-          method: 'GET',
+      const token = localStorage.getItem("token");
+      setToken(token);
+     
+         if(token) {
+           try {
+        setLoading(true);
+        const response = await fetch(`${API_BASE_URL}/user/me`, {
+          method: "GET",
           headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`,
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
           },
-        })
+        });
 
         if (!response.ok) {
-          throw new Error('Failed to fetch profile')
+          throw new Error("Failed to fetch profile");
         }
 
-        const data = await response.json()
-      
-        localStorage.setItem('data', JSON.stringify(data))
-        localStorage.setItem('username', data.username)
+        const data = await response.json();
+
+        localStorage.setItem("data", JSON.stringify(data));
+        localStorage.setItem("username", data.username);
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'An error occurred')
+        setError(err instanceof Error ? err.message : "An error occurred");
       } finally {
-        setLoading(false)
+        setLoading(false);
       }
-    }
-  fetchProfile();
-}, []);
-  
+         } else {
+          toast.error("Please Login!");
+
+         }
+    };
+ 
+    fetchProfile();
+  }, []);
 
   return (
     <div className="min-h-screen bg-gray-50">
       <Header />
-
-      {/* Hero Section */}
       <section className="bg-gradient-to-r from-blue-600 to-purple-700 text-white py-20">
         <div className="container mx-auto px-4 text-center">
           <h1 className="text-5xl font-bold mb-6">iPhone Store</h1>
           <p className="text-xl mb-8 max-w-2xl mx-auto">
-            Khám phá bộ sưu tập iPhone mới nhất với công nghệ tiên tiến nhất
+            Explore the latest iPhone collection with the most advanced
+            technology
           </p>
           <Link
             href="/products"
             className="bg-white text-blue-600 px-8 py-3 rounded-full font-semibold hover:bg-gray-100 transition-colors inline-flex items-center gap-2"
           >
-            Mua ngay <ArrowRight className="w-5 h-5" />
+            Buy now
+            <ArrowRight className="w-5 h-5" />
           </Link>
         </div>
       </section>
-
-      {/* Features */}
       <section className="py-16 bg-white">
+        <div className="container mx-auto px-4">
+          <h2 className="text-3xl font-bold mb-8 text-center">Customers VIP</h2>
+          <TopCustomers />
+        </div>
+      </section>
+      <section className="py-16 bg-gray-50">
+        <div className="container mx-auto px-4">
+          <div className="flex justify-between items-center mb-8">
+            <h2 className="text-3xl font-bold">New products</h2>
+            <Link
+              href="/products"
+              className="text-blue-600 hover:text-blue-700 flex items-center gap-1"
+            >
+              View all <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+          <ProductList page={1} limit={4} />
+        </div>
+      </section>
+
+      <section className="py-16 bg-gray-50">
+        <div className="container mx-auto px-4">
+          <h2 className="text-3xl font-bold mb-8">Outstanding product</h2>
+          <ProductList page={1} limit={8} />
+        </div>
+      </section>
+      <section className="py-16 bg-gray-50">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div className="text-center">
@@ -105,31 +135,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* New Products */}
-      <section className="py-16 bg-gray-50">
-        <div className="container mx-auto px-4">
-          <div className="flex justify-between items-center mb-8">
-            <h2 className="text-3xl font-bold">Sản phẩm mới</h2>
-            <Link
-              href="/products"
-              className="text-blue-600 hover:text-blue-700 flex items-center gap-1"
-            >
-              Xem tất cả <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-          <ProductList page={1} limit={4} />
-        </div>
-      </section>
-
-      {/* Featured Products */}
-      <section className="py-16 bg-gray-50">
-        <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold mb-8">Sản phẩm nổi bật</h2>
-          <ProductList page={1} limit={8} />
-        </div>
-      </section>
-
       <Footer />
     </div>
-  )
+  );
 }

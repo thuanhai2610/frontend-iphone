@@ -205,9 +205,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
 
       <div className="container mx-auto px-4 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Thông tin giao hàng và thanh toán */}
           <div className="lg:col-span-2 space-y-6">
-            {/* Thông tin giao hàng */}
             <div className="bg-white rounded-lg p-6 shadow-sm">
               <h2 className="text-xl font-semibold mb-4 flex items-center">
                 <Truck className="w-5 h-5 mr-2 text-blue-500" />

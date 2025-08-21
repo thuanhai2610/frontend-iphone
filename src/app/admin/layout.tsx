@@ -21,11 +21,10 @@ import {
 import { useState, useEffect } from "react";
 const navigation = [
   { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
-  { name: "Sản phẩm", href: "/admin/products", icon: Package },
-  { name: "Đơn hàng", href: "/admin/orders", icon: ShoppingCart },
-  { name: "Doanh thu", href: "/admin/revenue", icon: BarChart3 },
-  { name: "Khách hàng", href: "/admin/customers", icon: Users },
-  { name: "Cài đặt", href: "/admin/settings", icon: Settings },
+  { name: "Products", href: "/admin/products", icon: Package },
+  { name: "Orders", href: "/admin/orders", icon: ShoppingCart },
+  { name: "Revenue", href: "/admin/revenue", icon: BarChart3 },
+  { name: "Customers", href: "/admin/customers", icon: Users },
 ];
 
 export default function AdminLayout({
@@ -57,7 +56,6 @@ export default function AdminLayout({
   }, []);
 
   const handleLogout = () => {
-    // Xóa token và redirect về trang login
     localStorage.removeItem("token");
     sessionStorage.removeItem("token");
     router.push("/login");
@@ -109,7 +107,7 @@ export default function AdminLayout({
           <div className="bg-gray-800/50 rounded-lg p-3">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs text-gray-400">Thời gian hiện tại</p>
+                <p className="text-xs text-gray-400">Time now</p>
                 <p className="text-lg font-mono text-cyan-400">{currentTime}</p>
               </div>
               <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
@@ -169,7 +167,7 @@ export default function AdminLayout({
                   <p className="text-sm font-medium text-white truncate">
                     Admin User
                   </p>
-                  <p className="text-xs text-gray-400">Quản trị viên</p>
+                  <p className="text-xs text-gray-400">Management</p>
                 </div>
               </div>
             </div>

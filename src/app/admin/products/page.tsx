@@ -1,122 +1,76 @@
-// src/app/admin/products/page.tsx
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useMemo, useCallback } from 'react'
 import Link from 'next/link'
 import { Plus, Search, Filter, Edit, Trash2, Eye, Package, Loader2, ChevronLeft, ChevronRight } from 'lucide-react'
 import Image from "next/image"
 import { Product } from '@/lib/types'
+import { useProducts } from '@/hooks/useProduct'
+
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3001'
+
 export default function AdminProducts() {
-  const [products, setProducts] = useState<Product[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
   const [searchTerm, setSearchTerm] = useState('')
-  const [categoryFilter, setCategoryFilter] = useState('')
-  const [sortBy, setSortBy] = useState('name')
-  
-  // Pagination states
+  const [colorFilter, setColorFilter] = useState('')
+  const [storageFilter, setStorageFilter] = useState('')
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc')
   const [currentPage, setCurrentPage] = useState(1)
-  const [totalPages, setTotalPages] = useState(1)
-  const [totalProducts, setTotalProducts] = useState(0)
-  const [limit] = useState(10) // Items per page
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3001';
-
-  const fetchProducts = async (page: number = 1, pageLimit: number = limit) => {
-    try {
-      setLoading(true)
-      const response = await fetch(`${API_BASE_URL}/product/all?page=${page}&limit=${pageLimit}`)
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`)
-      }
-      const data = await response.json()
-      
-      // Handle different API response structures
-      let productsArray: Product[] = []
-      if (Array.isArray(data)) {
-        productsArray = data
-        setTotalPages(Math.ceil(data.length / pageLimit))
-        setTotalProducts(data.length)
-      } else if (data.products && Array.isArray(data.products)) {
-        productsArray = data.products
-        setTotalPages(data.totalPages || 1)
-        setCurrentPage(data.currentPage || 1)
-        setTotalProducts(data.totalProducts || productsArray.length)
-      } else if (data.data && Array.isArray(data.data)) {
-        productsArray = data.data
-        setTotalPages(data.totalPages || 1)
-        setTotalProducts(data.totalProducts || productsArray.length)
-      } else {
-        console.log('API Response structure:', data)
-        throw new Error('API không trả về danh sách sản phẩm hợp lệ')
-      }
-      
-      setProducts(productsArray)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Có lỗi xảy ra khi tải dữ liệu')
-      console.error('Error fetching products:', err)
-    } finally {
-      setLoading(false)
+  const limit = 10
+  const { products, loading, error, totalPages, totalProducts, refetch } = useProducts(
+    currentPage,
+    limit,
+    searchTerm,
+    colorFilter,
+    storageFilter,
+    sortOrder
+  )
+  const filterOptions = useMemo(() => {
+    const colors = new Set<string>()
+    const storages = new Set<string>()
+    
+    products.forEach(product => {
+      product.varian?.forEach(variant => {
+        if (variant.color) colors.add(variant.color)
+      })
+      if (product.storage) storages.add(product.storage)
+    })
+    
+    return {
+      colors: Array.from(colors).sort(),
+      storages: Array.from(storages).sort()
     }
-  }
+  }, [products])
 
-  useEffect(() => {
-    fetchProducts(currentPage, limit)
-  }, [currentPage, limit])
-
-  const formatCurrency = (amount: number) => {
+  const formatCurrency = useCallback((amount: number) => {
     return new Intl.NumberFormat('vi-VN', {
       style: 'currency',
       currency: 'VND'
     }).format(amount)
-  }
+  }, [])
 
-  // Get the main image (first variant's image) for display
-  const getMainImage = (product: Product) => {
+  const getMainImage = useCallback((product: Product) => {
     return product.varian?.[0]?.images || '/placeholder-image.jpg'
-  }
+  }, [])
 
-  // Filter and sort products (client-side filtering)
-  const filteredProducts = Array.isArray(products) ? products
-    .filter(product => {
-      const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           product.category.toLowerCase().includes(searchTerm.toLowerCase())
-      const matchesCategory = !categoryFilter || product.category === categoryFilter
-      return matchesSearch && matchesCategory
-    })
-    .sort((a, b) => {
-      switch (sortBy) {
-        case 'name':
-          return a.name.localeCompare(b.name)
-        case 'price':
-          return b.minPrice - a.minPrice
-        case 'stock':
-          return a.stock - b.stock
-        case 'category':
-          return a.category.localeCompare(b.category)
-        case 'created':
-          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-        default:
-          return 0
-      }
-    }) : []
-
-  const categories = Array.isArray(products) ? [...new Set(products.map(product => product.category))] : []
-
-  const handleDeleteProduct = async (productId: string) => {
-    if (confirm('Bạn có chắc chắn muốn xóa sản phẩm này?')) {
+  const handleDeleteProduct = async (id: string) => {
+    const token = localStorage.getItem('token')
+    if (confirm('Are you sure you want to delete this product?')) {
       try {
-        const response = await fetch(`${API_BASE_URL}/product/${productId}`, {
-          method: 'DELETE'
+        const response = await fetch(`${API_BASE_URL}/admin/product/${id}`, {
+          method: 'DELETE',
+            headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`,
+          },
         })
         if (response.ok) {
-          // Refresh the current page
-          fetchProducts(currentPage, limit)
+          refetch()
         } else {
           throw new Error('Failed to delete product')
         }
       } catch (err) {
         console.error('Error deleting product:', err)
-        alert('Có lỗi xảy ra khi xóa sản phẩm')
+        alert('An error occurred while deleting the product.')
       }
     }
   }
@@ -126,14 +80,26 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
       setCurrentPage(newPage)
     }
   }
-
-  // Loading state
+  const handleFilterChange = useCallback((filterType: string, value: string) => {
+    setCurrentPage(1)
+    switch (filterType) {
+      case 'search':
+        setSearchTerm(value)
+        break
+      case 'color':
+        setColorFilter(value)
+        break
+      case 'storage':
+        setStorageFilter(value)
+        break
+    }
+  }, [])
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-900">
         <div className="flex items-center justify-center h-64">
           <Loader2 className="w-8 h-8 animate-spin text-blue-400" />
-          <span className="ml-2 text-gray-300">Đang tải sản phẩm...</span>
+          <span className="ml-2 text-gray-300">Product is loading ...</span>
         </div>
       </div>
     )
@@ -146,14 +112,14 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
         <div className="text-center py-12">
           <div className="text-red-400 mb-4">
             <Package className="w-16 h-16 mx-auto mb-2" />
-            <p className="text-lg font-semibold">Có lỗi xảy ra</p>
+            <p className="text-lg font-semibold">An occurred</p>
             <p className="text-gray-400">{error}</p>
           </div>
           <button 
-            onClick={() => fetchProducts(currentPage, limit)} 
+            onClick={refetch} 
             className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
           >
-            Thử lại
+            Try again
           </button>
         </div>
       </div>
@@ -163,68 +129,68 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
   return (
     <div className="min-h-screen bg-gray-900 text-gray-100">
       <div className="container mx-auto px-4 py-8">
-        {/* Page Header */}
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-white">Quản lý sản phẩm</h1>
-            <p className="text-gray-400 mt-2">Quản lý danh sách sản phẩm iPhone</p>
+            <h1 className="text-3xl font-bold text-white">Product management</h1>
+            <p className="text-gray-400 mt-2">Manage iPhone product list</p>
           </div>
           <Link 
             href="/admin/products/new"
             className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-6 py-3 rounded-lg hover:from-blue-700 hover:to-blue-800 transition-all duration-200 flex items-center gap-2 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
           >
             <Plus className="w-5 h-5" />
-            Thêm sản phẩm
+            Create Product
           </Link>
         </div>
-
-        {/* Filters */}
         <div className="bg-gray-800 p-6 rounded-xl border border-gray-700 mb-6 shadow-lg">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            {/* Search */}
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
               <input
                 type="text"
-                placeholder="Tìm kiếm sản phẩm..."
+                placeholder="Filter product..."
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onChange={(e) => handleFilterChange('search', e.target.value)}
                 className="w-full pl-10 pr-4 py-3 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-white placeholder-gray-400 transition-all duration-200"
               />
             </div>
-
-            {/* Category Filter */}
             <div className="relative">
               <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
               <select
-                value={categoryFilter}
-                onChange={(e) => setCategoryFilter(e.target.value)}
+                value={colorFilter}
+                onChange={(e) => handleFilterChange('color', e.target.value)}
                 className="w-full pl-10 pr-4 py-3 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-white appearance-none transition-all duration-200"
               >
-                <option value="">Tất cả danh mục</option>
-                {categories.map(category => (
-                  <option key={category} value={category}>{category}</option>
+                <option value="">Color</option>
+                {filterOptions.colors.map(color => (
+                  <option key={color} value={color}>{color}</option>
                 ))}
               </select>
             </div>
-
-            {/* Sort */}
+            <div className="relative">
+              <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+              <select
+                value={storageFilter}
+                onChange={(e) => handleFilterChange('storage', e.target.value)}
+                className="w-full pl-10 pr-4 py-3 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-white appearance-none transition-all duration-200"
+              >
+                <option value="">Storages</option>
+                {filterOptions.storages.map(storage => (
+                  <option key={storage} value={storage}>{storage}</option>
+                ))}
+              </select>
+            </div>
             <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
+              value={sortOrder}
+              onChange={(e) => setSortOrder(e.target.value as 'asc' | 'desc')}
               className="px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-white transition-all duration-200"
             >
-              <option value="name">Sắp xếp theo tên</option>
-              <option value="price">Sắp xếp theo giá</option>
-              <option value="stock">Sắp xếp theo tồn kho</option>
-              <option value="category">Sắp xếp theo danh mục</option>
-              <option value="created">Sắp xếp theo ngày tạo</option>
+              <option value="asc">Price: Small - Large</option>
+              <option value="desc">Price: Large - Small</option>
             </select>
-
-            {/* Results count */}
             <div className="flex items-center text-gray-300">
               <Package className="w-5 h-5 mr-2 text-blue-400" />
-              {filteredProducts.length} / {totalProducts} sản phẩm
+              {products.length} / {totalProducts} product
             </div>
           </div>
         </div>
@@ -235,17 +201,17 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
             <table className="w-full">
               <thead className="bg-gray-750">
                 <tr className="border-b border-gray-700">
-                  <th className="text-left py-4 px-6 font-semibold text-white">Sản phẩm</th>
-                  <th className="text-left py-4 px-6 font-semibold text-white">Danh mục</th>
-                  <th className="text-left py-4 px-6 font-semibold text-white">Giá</th>
-                  <th className="text-left py-4 px-6 font-semibold text-white">Tồn kho</th>
+                  <th className="text-left py-4 px-6 font-semibold text-white">Product</th>
+                  <th className="text-left py-4 px-6 font-semibold text-white">Category</th>
+                  <th className="text-left py-4 px-6 font-semibold text-white">Price</th>
+                  <th className="text-left py-4 px-6 font-semibold text-white">Stock</th>
                   <th className="text-left py-4 px-6 font-semibold text-white">Variants</th>
-                  <th className="text-left py-4 px-6 font-semibold text-white">Thông số</th>
-                  <th className="text-center py-4 px-6 font-semibold text-white">Thao tác</th>
+                  <th className="text-left py-4 px-6 font-semibold text-white">Specs</th>
+                  <th className="text-center py-4 px-6 font-semibold text-white">Action</th>
                 </tr>
               </thead>
               <tbody>
-                {filteredProducts.map((product, index) => (
+                {products.map((product, index) => (
                   <tr key={product._id} className={`border-b border-gray-700 transition-colors duration-200 ${
                     index % 2 === 0 ? 'bg-gray-800 hover:bg-gray-750' : 'bg-gray-825 hover:bg-gray-750'
                   }`}>
@@ -277,8 +243,8 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
                     </td>
                     <td className="py-4 px-6">
                       <div>
-                        <p className="text-sm text-gray-300">Từ <span className="text-green-400 font-semibold">{formatCurrency(product.minPrice)}</span></p>
-                        <p className="text-sm text-gray-300">Đến <span className="text-green-400 font-semibold">{formatCurrency(product.maxPrice)}</span></p>
+                        <p className="text-sm text-gray-300">From <span className="text-green-400 font-semibold">{formatCurrency(product.minPrice)}</span></p>
+                        <p className="text-sm text-gray-300">To<span className="text-green-400 font-semibold">{formatCurrency(product.maxPrice)}</span></p>
                       </div>
                     </td>
                     <td className="py-4 px-6">
@@ -287,7 +253,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
                         product.stock <= 10 ? 'bg-yellow-900 text-yellow-200' :
                         'bg-green-900 text-green-200'
                       }`}>
-                        {product.stock} cái
+                        {product.stock} product
                       </span>
                     </td>
                     <td className="py-4 px-6">
@@ -315,15 +281,15 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
                     <td className="py-4 px-6">
                       <div className="flex items-center justify-center space-x-3">
                         <Link
-                          href={`/products/${product._id}`}
+                          href={`/items/${product._id}`}
                           target="_blank"
                           className="text-gray-400 hover:text-blue-400 transition-colors duration-200 transform hover:scale-110"
-                          title="Xem sản phẩm"
+                          title="Details product"
                         >
                           <Eye className="w-5 h-5" />
                         </Link>
                         <Link
-                          href={`/admin/products/${product._id}`}
+                          href={`/admin/products/updated/${product._id}`}
                           className="text-gray-400 hover:text-green-400 transition-colors duration-200 transform hover:scale-110"
                           title="Chỉnh sửa"
                         >
@@ -344,33 +310,28 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
             </table>
           </div>
 
-          {filteredProducts.length === 0 && !loading && (
+          {products.length === 0 && !loading && (
             <div className="text-center py-16">
               <Package className="w-20 h-20 text-gray-600 mx-auto mb-4" />
-              <p className="text-gray-400 text-xl mb-2">Không tìm thấy sản phẩm nào</p>
-              <p className="text-gray-500">Thử thay đổi bộ lọc hoặc thêm sản phẩm mới</p>
+              <p className="text-gray-400 text-xl mb-2">No products found</p>
+              <p className="text-gray-500">Try changing filters or adding new products</p>
             </div>
           )}
         </div>
-
-        {/* Enhanced Pagination */}
         {totalPages > 1 && (
           <div className="flex flex-col sm:flex-row items-center justify-between mt-8 space-y-4 sm:space-y-0">
             <p className="text-gray-400">
-              Trang {currentPage} / {totalPages} - Hiển thị {filteredProducts.length} trên tổng số {totalProducts} sản phẩm
+             Page {currentPage} / {totalPages} - Show {products.length} on total{totalProducts} product.
             </p>
             <div className="flex items-center space-x-2">
-              {/* Previous Button */}
               <button 
                 onClick={() => handlePageChange(currentPage - 1)}
                 disabled={currentPage === 1}
                 className="flex items-center px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-gray-300 hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
               >
                 <ChevronLeft className="w-4 h-4 mr-1" />
-                Trước
+                Before
               </button>
-
-              {/* Page Numbers */}
               <div className="flex items-center space-x-1">
                 {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
                   let pageNum;
@@ -399,14 +360,12 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
                   );
                 })}
               </div>
-
-              {/* Next Button */}
               <button 
                 onClick={() => handlePageChange(currentPage + 1)}
                 disabled={currentPage === totalPages}
                 className="flex items-center px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-gray-300 hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
               >
-                Sau
+                After
                 <ChevronRight className="w-4 h-4 ml-1" />
               </button>
             </div>

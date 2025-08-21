@@ -59,7 +59,6 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
 
     // Load saved user info
     const savedUserInfo = localStorage.getItem("data");
-    console.log(savedUserInfo)
     if (savedUserInfo) {
       try {
         const parsed = JSON.parse(savedUserInfo);

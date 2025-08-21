@@ -1,7 +1,5 @@
 'use client';
 
-/* eslint-disable */
-
 import { useState, useRef, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 
@@ -66,8 +64,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
       newOtp[i] = pastedData[i] || '';
     }
     setOtp(newOtp);
-    
-    // Focus last filled input or first empty one
+  
     const lastFilledIndex = pastedData.length - 1;
     if (lastFilledIndex >= 0 && lastFilledIndex < 6) {
       inputRefs.current[Math.min(lastFilledIndex + 1, 5)]?.focus();

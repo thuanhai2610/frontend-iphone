@@ -24,7 +24,6 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
       ...prev,
       [name]: value
     }));
-    // Clear error when user starts typing
     if (error) setError('');
   };
 
@@ -95,9 +94,6 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
 
       if (response.ok) {
         setSuccess('Đăng ký thành công! Đang chuyển hướng đến trang xác minh...');
-        console.log('Registration successful:', data);
-        
-        // Redirect to verify OTP page with email parameter
         setTimeout(() => {
           router.push(`/verify?email=${encodeURIComponent(formData.email)}`);
         }, 1500);

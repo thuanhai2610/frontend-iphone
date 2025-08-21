@@ -7,8 +7,8 @@ import { Toaster } from 'react-hot-toast';
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'iPhone Store - Cửa hàng iPhone chính hãng',
-  description: 'Mua iPhone chính hãng với giá tốt nhất. Bảo hành 12 tháng.',
+  title: 'iPhone Store - Official iPhone Store',
+  description: 'Buy genuine iPhone at the best price. 12 month warranty.',
 }
 
 export default function RootLayout({

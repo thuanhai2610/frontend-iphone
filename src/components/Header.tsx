@@ -5,8 +5,6 @@ import Link from 'next/link'
 import { useState, useEffect } from 'react'
 import { ShoppingCart, Menu, X, Search, User, LogOut } from 'lucide-react'
 import { useCart } from '@/context/CartContext'
-
-// Define user type
 interface UserData {
   id?: string | number
   fullName?: string
@@ -84,10 +82,10 @@ export default function Header() {
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center space-x-8">
             <Link href="/" className="text-gray-700 hover:text-blue-600 font-medium">
-              Trang chủ
+              Home
             </Link>
             <Link href="/products" className="text-gray-700 hover:text-blue-600 font-medium">
-              Sản phẩm
+              Products
             </Link>
             <div className="relative group">
               <button className="text-gray-700 hover:text-blue-600 font-medium flex items-center">
@@ -95,13 +93,13 @@ export default function Header() {
               </button>
               <div className="absolute top-full left-0 mt-1 w-48 bg-white shadow-lg rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
                 <div className="py-2">
-                  <Link href="/items/category?q=iPhone 15 Series" className="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-600">
+                  <Link href="/products" className="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-600">
                     iPhone 15 Series
                   </Link>
-                  <Link href="/products?category=iPhone 14" className="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-600">
+                  <Link href="/products" className="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-600">
                     iPhone 14 Series
                   </Link>
-                  <Link href="/products?category=iPhone 13" className="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-600">
+                  <Link href="/products" className="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-600">
                     iPhone 13 Series
                   </Link>
                 </div>
@@ -114,10 +112,7 @@ export default function Header() {
               Liên hệ
             </Link>
           </nav>
-
-          {/* Search, Auth, User, Cart */}
           <div className="flex items-center space-x-4">
-            {/* Search */}
             <div className="hidden md:flex relative">
               <input
                 type="text"
@@ -126,26 +121,23 @@ export default function Header() {
               />
               <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
             </div>
-
-            {/* Authentication Buttons or User Menu */}
             {!isLoggedIn ? (
               <div className="hidden md:flex items-center space-x-3">
                 <Link 
                   href="/login"
                   className="px-4 py-2 text-blue-600 hover:text-blue-700 font-medium"
                 >
-                  Đăng nhập
+                  Login
                 </Link>
                 <Link 
                   href="/register"
                   className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium transition-colors"
                 >
-                  Đăng ký
+                  Register
                 </Link>
               </div>
             ) : (
               <>
-                {/* User Menu */}
                 <div className="relative">
                   <button
                     onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
@@ -172,21 +164,21 @@ export default function Header() {
                           className="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-600 text-sm"
                           onClick={() => setIsUserMenuOpen(false)}
                         >
-                          Thông tin cá nhân
+                          Personal information
                         </Link>
                         <Link
                           href="/order"
                           className="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-600 text-sm"
                           onClick={() => setIsUserMenuOpen(false)}
                         >
-                          Đơn hàng của tôi
+                          My order
                         </Link>
                         <Link
                           href="/settings"
                           className="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-600 text-sm"
                           onClick={() => setIsUserMenuOpen(false)}
                         >
-                          Cài đặt
+                          Settings
                         </Link>
                         <hr className="my-1" />
                         <button
@@ -194,7 +186,7 @@ export default function Header() {
                           className="w-full text-left px-4 py-2 text-red-600 hover:bg-red-50 text-sm flex items-center space-x-2"
                         >
                           <LogOut className="w-4 h-4" />
-                          <span>Đăng xuất</span>
+                          <span>Logout</span>
                         </button>
                       </div>
                     </div>

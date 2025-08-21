@@ -15,8 +15,11 @@ const formatPrice = (price: number) =>
 
 const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const { transitionTo, isTransitioning } = usePageTransition({ slideDirection: 'right', duration: 400 })
+  const { cartLoading } = useCart()
+  const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null
+  const isAuthenticated = !!token
+
   const defaultVariant = product.varian?.[0]
-  const {cartLoading } = useCart()
 
   if (!defaultVariant) {
     return (
@@ -24,20 +27,22 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         <div className="w-16 h-16 mx-auto mb-3 bg-gray-100 rounded-full flex items-center justify-center">
           <ShoppingCart className="w-8 h-8 text-gray-400" />
         </div>
-        <p className="text-sm font-medium">Sản phẩm chưa có thông tin</p>
+        <p className="text-sm font-medium">Product information is not available yet.</p>
       </div>
     )
   }
-const getColorStyle = (color: string) => {
-  const colorLower = color?.toString().toLowerCase().trim();
-  
-  if (colorLower === 'white') return 'bg-white border-gray-300';
-  if (colorLower === 'black') return 'bg-black border-gray-700'; 
-  if (colorLower === 'yellow') return 'bg-yellow-400 border-yellow-500';
-  if (colorLower === 'silver') return 'bg-gradient-to-br from-gray-300 to-gray-400 border-gray-400';
-  
-  return 'bg-red-500 border-red-600'; 
-};
+
+  const getColorStyle = (color: string) => {
+    const colorLower = color?.toString().toLowerCase().trim()
+    
+    if (colorLower === 'white') return 'bg-white border-gray-300'
+    if (colorLower === 'black') return 'bg-black border-gray-700'
+    if (colorLower === 'yellow') return 'bg-yellow-400 border-yellow-500'
+    if (colorLower === 'silver') return 'bg-gradient-to-br from-gray-300 to-gray-400 border-gray-400'
+    
+    return 'bg-red-500 border-red-600'
+  }
+
   const originalPrice = Math.round(defaultVariant.price * 1.15)
   const discountPercentage = Math.round(((originalPrice - defaultVariant.price) / originalPrice) * 100)
   const isNew = new Date(product.createdAt) > new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
@@ -46,7 +51,31 @@ const getColorStyle = (color: string) => {
   return (
     <div className="group bg-white rounded-xl shadow-sm border border-gray-100 hover:shadow-lg hover:border-blue-200 transition-all duration-300 overflow-hidden">
       <div className="relative">
-        <Link href={`/items/${product._id}`} className="block">
+       {isAuthenticated ? (
+          <Link href={`/items/${product._id}`} className="block">
+            <div className="relative aspect-square bg-gradient-to-br from-gray-50 to-gray-100 overflow-hidden">
+              <Image
+                src={defaultVariant.images}
+                alt={product.name}
+                fill
+                loading="lazy"
+                placeholder="blur"
+                blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k="
+                className="object-cover group-hover:scale-110 transition-transform duration-500"
+                onError={(e) => (e.currentTarget.src = 'https://via.placeholder.com/300x300?text=No+Image')}
+              />
+              
+              {/* Overlay for out of stock */}
+              {totalStock === 0 && (
+                <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+                  <div className="bg-red-500 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-lg">
+                    Out of stock
+                  </div>
+                </div>
+              )}
+            </div>
+          </Link>
+        ) : (
           <div className="relative aspect-square bg-gradient-to-br from-gray-50 to-gray-100 overflow-hidden">
             <Image
               src={defaultVariant.images}
@@ -55,7 +84,7 @@ const getColorStyle = (color: string) => {
               loading="lazy"
               placeholder="blur"
               blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k="
-              className="object-cover group-hover:scale-110 transition-transform duration-500"
+              className="object-cover"
               onError={(e) => (e.currentTarget.src = 'https://via.placeholder.com/300x300?text=No+Image')}
             />
             
@@ -63,18 +92,23 @@ const getColorStyle = (color: string) => {
             {totalStock === 0 && (
               <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
                 <div className="bg-red-500 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-lg">
-                  Hết hàng
+                  Out of stock
                 </div>
               </div>
             )}
+            {/* Overlay for non-authenticated users */}
+            <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+              <div className="bg-blue-500 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-lg">
+                Login Required
+              </div>
+            </div>
           </div>
-        </Link>
+        )}
 
-        {/* Badges */}
         <div className="absolute top-3 left-3 space-y-2">
           {isNew && (
             <span className="inline-flex items-center bg-gradient-to-r from-green-500 to-green-600 text-white px-3 py-1 rounded-full text-xs font-semibold shadow-lg">
-              Mới
+              New
             </span>
           )}
           {discountPercentage > 0 && (
@@ -87,7 +121,7 @@ const getColorStyle = (color: string) => {
         {/* Stock warning */}
         {totalStock <= 5 && totalStock > 0 && (
           <span className="absolute top-3 right-3 bg-gradient-to-r from-orange-500 to-orange-600 text-white px-3 py-1 rounded-full text-xs font-semibold shadow-lg">
-            Còn {totalStock}
+            Still {totalStock}
           </span>
         )}
 
@@ -96,14 +130,14 @@ const getColorStyle = (color: string) => {
           <div className="flex gap-2">
             <button
               onClick={() => transitionTo(`/items/${product._id}`)}
-              disabled={isTransitioning}
-              className="bg-white/90 backdrop-blur-sm text-gray-700 p-2 rounded-full hover:bg-blue-600 hover:text-white transition-all duration-200 shadow-lg"
+              disabled={isTransitioning || !isAuthenticated}
+              className="bg-white/90 backdrop-blur-sm text-gray-700 p-2 rounded-full hover:bg-blue-600 hover:text-white transition-all duration-200 shadow-lg disabled:opacity-50"
             >
               <Eye className="w-4 h-4" />
             </button>
             <button
               onClick={() => window.location.href = `/items/${product._id}`}
-              disabled={cartLoading === product._id}
+              disabled={cartLoading === product._id || !isAuthenticated}
               className="bg-white/90 backdrop-blur-sm text-gray-700 p-2 rounded-full hover:bg-green-600 hover:text-white transition-all duration-200 shadow-lg disabled:opacity-50"
             >
               <ShoppingCart className="w-4 h-4" />
@@ -156,21 +190,21 @@ const getColorStyle = (color: string) => {
 
         {/* Colors */}
         <div className="flex flex-wrap items-center gap-1.5">
- <span className="text-xs text-gray-500 font-medium">Màu:</span>
- {product.varian.slice(0, 4).map((variant) => (
-   <div key={variant._id} className="group/color relative">
-     <div className={`w-5 h-5 rounded-full border-2 cursor-pointer hover:border-blue-400 transition-colors ${getColorStyle(variant.color)}`}></div>
-     <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover/color:opacity-100 transition-opacity whitespace-nowrap z-10">
-       {variant.color}
-     </div>
-   </div>
- ))}
- {product.varian.length > 4 && (
-   <span className="text-xs text-gray-400 bg-gray-100 px-2 py-1 rounded-full">
-     +{product.varian.length - 4}
-   </span>
- )}
-</div>
+          <span className="text-xs text-gray-500 font-medium">Color:</span>
+          {product.varian.slice(0, 4).map((variant) => (
+            <div key={variant._id} className="group/color relative">
+              <div className={`w-5 h-5 rounded-full border-2 cursor-pointer hover:border-blue-400 transition-colors ${getColorStyle(variant.color)}`}></div>
+              <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover/color:opacity-100 transition-opacity whitespace-nowrap z-10">
+                {variant.color}
+              </div>
+            </div>
+          ))}
+          {product.varian.length > 4 && (
+            <span className="text-xs text-gray-400 bg-gray-100 px-2 py-1 rounded-full">
+              +{product.varian.length - 4}
+            </span>
+          )}
+        </div>
 
         {/* Price & Actions */}
         <div className="flex items-center justify-between pt-2 border-t border-gray-100">
@@ -187,10 +221,10 @@ const getColorStyle = (color: string) => {
           
           <button
             onClick={() => transitionTo(`/items/${product._id}`)}
-            disabled={isTransitioning || totalStock === 0}
+            disabled={isTransitioning || totalStock === 0 || !isAuthenticated}
             className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-4 py-2 rounded-lg hover:from-blue-700 hover:to-blue-800 disabled:from-gray-400 disabled:to-gray-500 transition-all duration-200 text-sm font-medium shadow-sm hover:shadow-md transform hover:-translate-y-0.5"
           >
-            {isTransitioning ? 'Đang chuyển...' : totalStock === 0 ? 'Hết hàng' : 'Chi tiết'}
+            {isTransitioning ? 'Moving...' : totalStock === 0 ? 'Sold out' : !isAuthenticated ? 'Login Required' : 'Detail'}
           </button>
         </div>
       </div>
