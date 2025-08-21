@@ -14,7 +14,7 @@ const Orders = () => {
   const [page, setPage] = useState(1);
   const [limit] = useState(7); 
   const [totalPages, setTotalPages] = useState(1);
-  const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3001";
+  const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "https://iphone-new-production.up.railway.app";
 
   useEffect(() => {
     const fetchOrders = async () => {
