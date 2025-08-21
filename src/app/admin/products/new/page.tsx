@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowLeft, Plus, Trash2, Save, Loader2, Upload, X } from 'lucide-react'
 import Image from "next/image"
-import { CreateProductDto, ProductSpecs, VariantDto } from '@/hooks/dataCreateProduct'
+import { CreateProductDto, ProductSpecs, VariantDto } from '@/lib/dataCreateProduct'
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3001'
 const StorageOptions = [
    '128GB', '256GB', '512GB', '1TB'

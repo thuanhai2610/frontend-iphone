@@ -106,17 +106,17 @@ export default function Header() {
               </div>
             </div>
             <Link href="/about" className="text-gray-700 hover:text-blue-600 font-medium">
-              Về chúng tôi
+              About
             </Link>
             <Link href="https://front-end-portfolio-ten.vercel.app/dashboard" className="text-gray-700 hover:text-blue-600 font-medium">
-              Liên hệ
+              Contact
             </Link>
           </nav>
           <div className="flex items-center space-x-4">
             <div className="hidden md:flex relative">
               <input
                 type="text"
-                placeholder="Tìm kiếm sản phẩm..."
+                placeholder="Search product . . . ."
                 className="w-64 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               />
               <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />

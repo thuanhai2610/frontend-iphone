@@ -102,8 +102,6 @@ export default function ProductsContent() {
     filters.storage,
     filters.sort
   );
-
-  // Debounce search input
   useEffect(() => {
     const timer = setTimeout(() => {
       setFilters((prev) => ({ ...prev, name: searchInput.trim() }));
@@ -111,20 +109,17 @@ export default function ProductsContent() {
     return () => clearTimeout(timer);
   }, [searchInput]);
 
-  // Reset page and trigger min loading when filters change
   useEffect(() => {
     resetPagination();
     setIsMinLoading(true);
-    const minLoadingTimer = setTimeout(() => setIsMinLoading(false), 800); // Increased for smoother feel
+    const minLoadingTimer = setTimeout(() => setIsMinLoading(false), 800); 
     return () => clearTimeout(minLoadingTimer);
   }, [filters, resetPagination]);
 
-  // Update category from URL param
   useEffect(() => {
     setFilters((prev) => ({ ...prev, category: categoryParam }));
   }, [categoryParam]);
 
-  // Enforce minimum loading time only when SWR is loading
   useEffect(() => {
     if (loading) {
       setIsMinLoading(true);
@@ -143,12 +138,10 @@ export default function ProductsContent() {
     }
   };
 
-  // Filter products by category (client-side)
   const filteredProducts = products.filter(
     (product: Product) => !filters.category || product.category === filters.category
   );
 
-  // Hard-coded filter options
   const categories = [...new Set(products.map((p: Product) => p.category))].filter(
     Boolean
   ) as string[];
@@ -181,7 +174,7 @@ export default function ProductsContent() {
           className="flex items-center gap-1 px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 hover:text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <ChevronLeft className="w-4 h-4" />
-          Trước
+          Before
         </button>
 
         {startPage > 1 && (
@@ -228,7 +221,7 @@ export default function ProductsContent() {
           disabled={currentPage === totalPages || loading}
           className="flex items-center gap-1 px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 hover:text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          Tiếp
+          After
           <ChevronRight className="w-4 h-4" />
         </button>
       </div>
@@ -244,14 +237,14 @@ export default function ProductsContent() {
     <div className="min-h-screen bg-gray-50">
       <Header />
       <div className="container mx-auto px-4 py-8">
-        <h1 className="text-3xl font-bold mb-2">{filters.category || 'Tất cả sản phẩm'}</h1>
-        <p className="text-gray-600 mb-6">Khám phá bộ sưu tập iPhone với công nghệ tiên tiến nhất</p>
+        <h1 className="text-3xl font-bold mb-2">{filters.category || 'All products'}</h1>
+        <p className="text-gray-600 mb-6">Explore the iPhone collection with the most advanced technology</p>
 
         <div className="flex flex-col lg:flex-row gap-8">
           <div className={`lg:w-64 ${showFilters ? 'block' : 'hidden lg:block'}`}>
             <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="font-semibold text-gray-900">Bộ lọc</h3>
+                <h3 className="font-semibold text-gray-900">Filter</h3>
                 <button
                   onClick={() => setShowFilters(false)}
                   className="lg:hidden text-gray-500"
@@ -260,38 +253,38 @@ export default function ProductsContent() {
                 </button>
               </div>
 
-              <FilterSection title="Tìm kiếm">
+              <FilterSection title="Search">
                 <input
                   type="text"
                   value={searchInput}
                   onChange={(e) => updateFilter('name', e.target.value)}
-                  placeholder="Tìm theo tên sản phẩm"
+                  placeholder="Search by product name"
                   className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </FilterSection>
 
               <RadioFilterSection
-                title="Danh mục"
+                title="Category"
                 options={['', ...categories]}
-                labels={['Tất cả', ...categories]}
+                labels={['All', ...categories]}
                 selected={filters.category}
                 onChange={(value) => updateFilter('category', value)}
                 name="category"
               />
 
               <RadioFilterSection
-                title="Màu sắc"
+                title="Color"
                 options={['', ...colors]}
-                labels={['Tất cả', ...colors]}
+                labels={['All', ...colors]}
                 selected={filters.color}
                 onChange={(value) => updateFilter('color', value)}
                 name="color"
               />
 
               <RadioFilterSection
-                title="Dung lượng"
+                title="Storage"
                 options={['', ...storages]}
-                labels={['Tất cả', ...storages]}
+                labels={['All', ...storages]}
                 selected={filters.storage}
                 onChange={(value) => updateFilter('storage', value)}
                 name="storage"
@@ -305,7 +298,7 @@ export default function ProductsContent() {
               <div className="absolute inset-0 bg-gray-50/70 flex items-center justify-center z-10 transition-opacity duration-500">
                 <div className="flex flex-col items-center">
                   <Loader2 className="w-8 h-8 text-blue-600 animate-spin [animation-duration:1.5s]" />
-                  <span className="mt-2 text-gray-600">Đang tải sản phẩm...</span>
+                  <span className="mt-2 text-gray-600">Loading products...</span>
                 </div>
               </div>
             )}
@@ -317,13 +310,13 @@ export default function ProductsContent() {
                   className="lg:hidden flex items-center gap-2 text-gray-700 hover:text-blue-600"
                 >
                   <SlidersHorizontal className="w-5 h-5" />
-                  <span>Bộ lọc</span>
+                  <span>Filter</span>
                 </button>
                 <span>
-                  {totalProducts ? `${totalProducts} sản phẩm` : `${filteredProducts.length} sản phẩm`}
+                  {totalProducts ? `${totalProducts} product` : `${filteredProducts.length} product`}
                   {totalPages && (
                     <span className="text-gray-500 ml-2">
-                      (Trang {currentPage}/{totalPages})
+                      (Page {currentPage}/{totalPages})
                     </span>
                   )}
                 </span>
@@ -336,8 +329,8 @@ export default function ProductsContent() {
                     onChange={(e) => updateFilter('sort', e.target.value)}
                     className="appearance-none bg-white border border-gray-300 rounded-md px-4 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
-                    <option value="asc">Giá thấp → cao</option>
-                    <option value="desc">Giá cao → thấp</option>
+                    <option value="asc">Low price → high</option>
+                    <option value="desc">High → low price</option>
                   </select>
                   <ChevronDown className="absolute right-2 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
                 </div>
@@ -351,7 +344,7 @@ export default function ProductsContent() {
                 <SkeletonLoader viewMode={viewMode} />
               ) : filteredProducts.length === 0 ? (
                 <div className="text-center text-gray-500 py-8 fade-in">
-                  Không tìm thấy sản phẩm phù hợp với bộ lọc.
+                  No products were found matching the filter.
                 </div>
               ) : (
                 <div className="fade-in">

@@ -97,7 +97,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
   const handleVariantChange = (variant: ProductVariant): void => {
     setSelectedVariant(variant);
     setSelectedImage(variant.images);
-    setQuantity(1); // Reset quantity when changing variant
+    setQuantity(1); 
   };
 
   const handleQuantityChange = (delta: number): void => {
@@ -114,10 +114,10 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
 
     try {
       await addToCartAPI(product._id, selectedVariant.color, quantity);
-      toast.success(`Đã thêm ${quantity} sản phẩm vào giỏ hàng!`);
+      toast.success(`Added ${quantity} products in cart!`);
     } catch (error: any) {
       console.error("Error adding to cart:", error);
-      toast.error("Có lỗi xảy ra khi thêm vào giỏ hàng!");
+      toast.error("An error occurred while adding to cart!");
     }
   };
   const buyNow = (): void => {
@@ -125,12 +125,12 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
 
     addToCartAPI(product._id, selectedVariant.color, quantity)
       .then(() => {
-        toast.success("Đã thêm vào giỏ hàng!");
+        toast.success("Added to cart!");
         router.push("/payment");
       })
       .catch((error) => {
         console.error("Error when buying now:", error);
-        toast.error("Không thể mua ngay, vui lòng thử lại!");
+        toast.error("Unable to purchase immediately, please try again!");
       });
   };
 
@@ -151,7 +151,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
             onClick={() => window.location.reload()}
             className="bg-red-500 text-white px-6 py-2 rounded-lg hover:bg-red-600"
           >
-            Thử lại
+            Retry
           </button>
         </div>
       </div>
@@ -161,7 +161,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
   if (!product) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <p className="text-gray-500">Không tìm thấy sản phẩm</p>
+        <p className="text-gray-500">No products found</p>
       </div>
     );
   }
@@ -173,15 +173,12 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header */}
       <Header />
-
-      {/* Breadcrumb */}
       <div className="bg-white py-3 border-b">
         <div className="container mx-auto px-4">
           <nav className="text-sm">
             <a href={`/`} className="text-gray-500 hover:underline">
-              Trang chủ
+              Home
             </a>
             <span className="mx-2 text-gray-400">/</span>
             <a href={`/products`} className="text-gray-500 hover:underline">
@@ -195,7 +192,6 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
 
       <div className="container mx-auto px-4 py-6">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Hình ảnh sản phẩm */}
           <div className="bg-white rounded-lg p-6 shadow-sm">
             <div className="mb-4">
               <img
@@ -209,8 +205,6 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
                 }}
               />
             </div>
-
-            {/* Thumbnail images */}
             <div className="flex gap-3 justify-center overflow-x-auto">
               {product.varian.map((variant: ProductVariant) => (
                 <button
@@ -237,24 +231,11 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
             </div>
           </div>
 
-          {/* Thông tin sản phẩm */}
           <div className="bg-white rounded-lg p-6 shadow-sm">
             <h1 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-2">
               {product.name}
             </h1>
             <p className="text-gray-600 mb-4">{product.description}</p>
-
-            {/* Đánh giá */}
-            <div className="flex items-center mb-4">
-              <div className="flex text-yellow-400 mr-2">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="w-5 h-5 fill-current" />
-                ))}
-              </div>
-              <span className="text-sm text-gray-600">(128 đánh giá)</span>
-            </div>
-
-            {/* Giá */}
             <div className="mb-6">
               <span className="text-3xl font-bold text-red-500">
                 {selectedVariant ? formatPrice(selectedVariant.price) : "N/A"}
@@ -273,7 +254,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
 
             {/* Màu sắc */}
             <div className="mb-6">
-              <h3 className="font-semibold mb-3 text-gray-800">Chọn màu:</h3>
+              <h3 className="font-semibold mb-3 text-gray-800">Select color:</h3>
               <div className="flex flex-wrap gap-3">
                 {product.varian.map((variant: ProductVariant) => (
                   <button
@@ -293,7 +274,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
                     {variant.color}
                     {variant.quantity === 0 && (
                       <span className="block text-xs text-red-500">
-                        Hết hàng
+                        Out of stock
                       </span>
                     )}
                   </button>
@@ -303,7 +284,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
 
             {/* Dung lượng */}
             <div className="mb-6">
-              <h3 className="font-semibold mb-3 text-gray-800">Dung lượng:</h3>
+              <h3 className="font-semibold mb-3 text-gray-800">Storage:</h3>
               <button className="px-4 py-2 rounded-lg border-2 border-red-500 bg-red-50 text-red-600 font-medium cursor-default">
                 {product.storage}
               </button>
@@ -311,7 +292,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
 
             {/* Số lượng */}
             <div className="mb-6">
-              <h3 className="font-semibold mb-3 text-gray-800">Số lượng:</h3>
+              <h3 className="font-semibold mb-3 text-gray-800">Quantity:</h3>
               <div className="flex items-center gap-3">
                 <button
                   onClick={() => handleQuantityChange(-1)}
@@ -333,7 +314,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
                   +
                 </button>
                 <span className="text-sm text-gray-500">
-                  (Còn {selectedVariant?.quantity || 0} sản phẩm)
+                  ({selectedVariant?.quantity || 0} product left)
                 </span>
               </div>
             </div>
@@ -351,15 +332,15 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
               >
                 <ShoppingCart className="w-5 h-5" />
                 {cartLoading === product._id
-                  ? "ĐANG THÊM..."
-                  : "THÊM VÀO GIỎ HÀNG"}
+                  ? "ADDING..."
+                  : "Add to cart"}
               </button>
               <button
                 onClick={buyNow}
                 disabled={!selectedVariant || selectedVariant.quantity === 0}
                 className="flex-1 bg-blue-500 text-white py-3 px-6 rounded-lg font-semibold hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
-                MUA NGAY
+                Buy now
               </button>
             </div>
 
@@ -367,42 +348,41 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
             <div className="flex gap-6 mb-6">
               <button className="flex items-center gap-2 text-gray-600 hover:text-red-500 transition-colors">
                 <Heart className="w-5 h-5" />
-                <span className="text-sm font-medium">Yêu thích</span>
+                <span className="text-sm font-medium">Favourite</span>
               </button>
               <button className="flex items-center gap-2 text-gray-600 hover:text-blue-500 transition-colors">
                 <Share2 className="w-5 h-5" />
-                <span className="text-sm font-medium">Chia sẻ</span>
+                <span className="text-sm font-medium">Share</span>
               </button>
             </div>
 
             {/* Ưu đãi */}
             <div className="border border-blue-200 rounded-lg p-4 bg-blue-50">
               <h3 className="font-semibold text-blue-700 mb-2">
-                🎁 Ưu đãi đặc biệt:
+                🎁 Special offers:
               </h3>
               <ul className="text-sm text-blue-600 space-y-1">
-                <li>✅ Miễn phí giao hàng toàn quốc</li>
-                <li>✅ Bảo hành 12 tháng chính hãng Apple</li>
-                <li>✅ Đổi trả trong 30 ngày đầu</li>
-                <li>✅ Hỗ trợ trả góp 0% lãi suất</li>
-                <li>✅ Tặng ốp lưng và dán màn hình</li>
+                <li>✅ Free shipping nationwide</li>
+                <li>✅ 12 month genuine Apple warranty</li>
+                <li>✅ Return within first 30 days</li>
+                <li>✅ Support 0% interest installment payment</li>
+                <li>✅ Free case and screen protector</li>
               </ul>
             </div>
           </div>
         </div>
 
-        {/* Thông số kỹ thuật */}
         <div className="bg-white rounded-lg p-6 mt-8 shadow-sm">
           <h2 className="text-xl font-bold mb-6 text-gray-800">
-            📋 Thông số kỹ thuật
+            📋 Specifications
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
             <div className="border-b border-gray-100 pb-3 flex justify-between">
-              <span className="font-medium text-gray-700">Màn hình:</span>
+              <span className="font-medium text-gray-700">Screen:</span>
               <span className="text-gray-600">{product.specs.screen}</span>
             </div>
             <div className="border-b border-gray-100 pb-3 flex justify-between">
-              <span className="font-medium text-gray-700">Chip xử lý:</span>
+              <span className="font-medium text-gray-700">Chip:</span>
               <span className="text-gray-600">{product.specs.chip}</span>
             </div>
             <div className="border-b border-gray-100 pb-3 flex justify-between">
@@ -410,7 +390,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
               <span className="text-gray-600">{product.specs.ram}</span>
             </div>
             <div className="border-b border-gray-100 pb-3 flex justify-between">
-              <span className="font-medium text-gray-700">Dung lượng:</span>
+              <span className="font-medium text-gray-700">Storage:</span>
               <span className="text-gray-600">{product.storage}</span>
             </div>
             <div className="border-b border-gray-100 pb-3 flex justify-between">
@@ -429,28 +409,28 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
           <div className="bg-white rounded-lg p-6 text-center shadow-sm hover:shadow-md transition-shadow">
             <Truck className="w-12 h-12 text-green-500 mx-auto mb-3" />
             <h3 className="font-semibold mb-2 text-gray-800">
-              Miễn phí giao hàng
+             Free delivery
             </h3>
             <p className="text-sm text-gray-600">
-              Giao hàng miễn phí toàn quốc cho đơn hàng từ 500k
+              Free shipping nationwide for orders from 500k
             </p>
           </div>
           <div className="bg-white rounded-lg p-6 text-center shadow-sm hover:shadow-md transition-shadow">
             <Shield className="w-12 h-12 text-blue-500 mx-auto mb-3" />
             <h3 className="font-semibold mb-2 text-gray-800">
-              Bảo hành chính hãng
+              Genuine warranty
             </h3>
             <p className="text-sm text-gray-600">
-              Bảo hành 12 tháng chính hãng Apple Việt Nam
+              12 month warranty from Apple Vietnam
             </p>
           </div>
           <div className="bg-white rounded-lg p-6 text-center shadow-sm hover:shadow-md transition-shadow">
             <RotateCcw className="w-12 h-12 text-orange-500 mx-auto mb-3" />
             <h3 className="font-semibold mb-2 text-gray-800">
-              Đổi trả dễ dàng
+              Easy returns
             </h3>
             <p className="text-sm text-gray-600">
-              Đổi trả trong 30 ngày nếu có lỗi từ nhà sản xuất
+              Return within 30 days if there is a manufacturer defect
             </p>
           </div>
         </div>

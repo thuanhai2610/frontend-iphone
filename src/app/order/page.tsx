@@ -4,36 +4,6 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 
-interface OrderItemVariant {
-  color: string;
-  quantity: number;
-  price: number;
-  images?: string; 
-
-  totalPrice: number;
-  _id: string;
-}
-
-interface OrderItem {
-  name: string;
-  product: string;
-  variant: OrderItemVariant;
-  totalPrice: number;
-  _id: string;
-}
-
-interface Order {
-  _id: string;
-  userOrderId: string;
-  items: OrderItem[];
-  totalPriceInOrder: number;
-  status: string;
-  paymentMethod: string;
-  shippingAddress: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
 export default function OrdersPage() {
   const [orders, setOrders] = useState<Order[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -86,6 +56,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
         : [...prev, orderId]
     );
   };
+
 
   if (loading) {
     return (
@@ -152,6 +123,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
               </svg>
             </button>
           </div>
+          
           <div className="p-6 sm:p-10">
             {orders.map((order) => (
               <div

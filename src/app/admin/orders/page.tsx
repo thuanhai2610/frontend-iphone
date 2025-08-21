@@ -14,6 +14,7 @@ const Orders = () => {
   const [page, setPage] = useState(1);
   const [limit] = useState(7); 
   const [totalPages, setTotalPages] = useState(1);
+  const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3001";
 
   useEffect(() => {
     const fetchOrders = async () => {
@@ -25,7 +26,7 @@ const Orders = () => {
           return;
         }
 
-        const response = await axios.get<ApiResponse>('http://localhost:3001/admin/order', {
+        const response = await axios.get<ApiResponse>(`${API_BASE_URL}/admin/order`, {
           params: { page, limit },
           headers: {
             Authorization: `Bearer ${token}`,
@@ -51,7 +52,35 @@ const Orders = () => {
       setPage(newPage);
     }
   };
-
+const handleUpdateOrders = async () => {
+  const token = localStorage.getItem('token');
+  if (!token) {
+    alert("Bạn chưa đăng nhập");
+    return;
+  }
+  try {
+    const response = await fetch(`${API_BASE_URL}/admin/updateOrder`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.message || "Failed to update orders");
+    }
+    alert(`Successfully updated ${data.updatedCount} orders`);
+    setOrders((prev) =>
+      prev?.map((order) =>
+        order.status === 'Shipped' ? { ...order, status: 'Delivered' } : order
+      ) || []
+    );
+  } catch (err: any) {
+    alert(err.message || "An error occurred");
+  }
+  useEffect
+};
   if (loading) {
     return (
       <div className="flex justify-center items-center h-screen bg-gradient-to-br from-gray-900 to-indigo-900">
@@ -80,6 +109,38 @@ const Orders = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-indigo-900 to-purple-900 text-white p-8">
+      <div className="flex justify-between items-center">
+  <h1 className="text-3xl font-bold text-white tracking-tight">Your Orders</h1>
+  <div className="flex space-x-4">
+    <button
+      onClick={handleUpdateOrders}
+      className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition-colors"
+    >
+      Mark All Shipped as Delivered
+    </button>
+
+    <button
+      className="text-white hover:text-red-300 transition-colors"
+      title="Close Orders"
+    >
+      <svg
+        className="w-6 h-6"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="2"
+          d="M6 18L18 6M6 6l12 12"
+        />
+      </svg>
+    </button>
+  </div>
+</div>
+
       <motion.h1
         className="text-5xl font-extrabold mb-6 text-center bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 via-purple-500 to-pink-500"
         initial={{ y: -50, opacity: 0 }}

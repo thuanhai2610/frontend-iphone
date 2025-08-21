@@ -3,8 +3,6 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { OrderData } from '@/lib/dataCheckout';
-
-// Extended interface for user info
 interface ExtendedUserInfo {
   fullName: string;
   email: string;
@@ -14,7 +12,6 @@ interface ExtendedUserInfo {
   district: string;
   ward: string;
 }
-
 export default function CheckoutPage() {
   const [orderData, setOrderData] = useState<OrderData | null>(null);
   const [userInfo, setUserInfo] = useState<ExtendedUserInfo>({
@@ -29,8 +26,6 @@ export default function CheckoutPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3001';
-
-  // Fetch order data from API
   useEffect(() => {
     const fetchOrderData = async () => {
       try {
@@ -57,7 +52,6 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
       }
     };
 
-    // Load saved user info
     const savedUserInfo = localStorage.getItem("data");
     if (savedUserInfo) {
       try {

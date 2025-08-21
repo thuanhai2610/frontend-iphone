@@ -123,9 +123,6 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
     
     setLoading(true);
     try {
-      // Call resend OTP API here
-      // const response = await fetch('http://localhost:3001/auth/resend_otp', {...});
-      
       setTimeLeft(300);
       setCanResend(false);
       setError('');

@@ -34,13 +34,14 @@ export default function RevenueDashboard() {
           "Content-Type": "application/json",
         },
       });
+    
 
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-
-      const result: RevenueData = await response.json();
-      setData(result);
+      const result = await response.json();
+       if (!response.ok || result.statusCode === 403) {
+    alert(result.message || "Bạn không có quyền truy cập");
+    return null;
+  }
+      setData(result as RevenueData );
     } catch (err) {
       setError("Unable to load data. Please try again.");
       console.error("Error fetching revenue:", err);

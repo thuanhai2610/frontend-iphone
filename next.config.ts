@@ -10,6 +10,9 @@ const nextConfig: NextConfig = {
     ],
       domains: ["via.placeholder.com"],
   },
+  experimental: {
+    middlewarePrefetch: 'strict',
+  }
 };
 
 export default nextConfig;

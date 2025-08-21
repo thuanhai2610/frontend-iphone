@@ -48,14 +48,14 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
         });
 
         if (!response.ok) {
-          throw new Error("Không thể lấy thông tin giỏ hàng");
+          throw new Error("Unable to get cart information");
         }
 
         const data = await response.json();
         setCartData(data);
       } catch (error) {
         console.error("Error fetching cart:", error);
-        setError("Có lỗi xảy ra khi tải giỏ hàng");
+        setError("An error occurred while loading the cart.");
       } finally {
         setLoading(false);
       }
@@ -81,19 +81,19 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
 
   const handlePayment = async () => {
     if (!cartData || cartData.items.length === 0) {
-      alert("Giỏ hàng trống!");
+      alert("Cart is empty!");
       return;
     }
 
     // Validate thông tin user
     if (!userInfo.fullName || !userInfo.phone || !userInfo.address) {
-      alert("Vui lòng điền đầy đủ thông tin giao hàng!");
+      alert("Please fill in complete shipping information!");
       return;
     }
 
     const token = localStorage.getItem("token");
     if (!token) {
-      alert("Vui lòng đăng nhập để tiếp tục!");
+      alert("Please login to continue!");
       return;
     }
 
@@ -129,23 +129,20 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
       });
 
       if (!response.ok) {
-        throw new Error("Có lỗi xảy ra khi xử lý thanh toán");
+        throw new Error("An error occurred while processing payment.");
       }
 
       const result = await response.json();
 
       if (paymentMethod === "VNPAY" && result.paymentUrl) {
-        // Redirect đến VN PAY
         window.location.href = result.paymentUrl;
       } else {
-        // COD - hiển thị thông báo thành công
-        alert("Đặt hàng thành công! Cảm ơn bạn đã mua hàng.");
-        // Có thể redirect về trang đơn hàng
+        alert("Order successful! Thank you for your purchase..");
         window.location.href = "/orders";
       }
     } catch (error) {
       console.error("Payment error:", error);
-      alert("Có lỗi xảy ra khi thanh toán. Vui lòng thử lại!");
+      alert("An error occurred while making payment. Please try again!");
     } finally {
       setSubmitting(false);
     }
@@ -168,7 +165,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
             onClick={() => (window.location.href = "/cart")}
             className="bg-blue-500 text-white px-6 py-2 rounded-lg hover:bg-blue-600"
           >
-            Quay lại giỏ hàng
+            Return to cart
           </button>
         </div>
       </div>
@@ -180,12 +177,12 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="text-center">
           <ShoppingCart className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-          <p className="text-gray-500 text-lg mb-4">Giỏ hàng trống</p>
+          <p className="text-gray-500 text-lg mb-4">Cart is empty</p>
           <button
             onClick={() => (window.location.href = "/products")}
             className="bg-blue-500 text-white px-6 py-2 rounded-lg hover:bg-blue-600"
           >
-            Tiếp tục mua sắm
+            Continue shopping
           </button>
         </div>
       </div>
@@ -194,12 +191,11 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header */}
       <Header />
       <div className="bg-white shadow-sm border-b">
         <div className="container mx-auto px-4 py-4">
-          <h1 className="text-2xl font-bold text-gray-800">Thanh Toán</h1>
-          <p className="text-gray-600">Hoàn tất đơn hàng của bạn</p>
+          <h1 className="text-2xl font-bold text-gray-800">Pay</h1>
+          <p className="text-gray-600">Complete your order</p>
         </div>
       </div>
 
@@ -209,7 +205,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
             <div className="bg-white rounded-lg p-6 shadow-sm">
               <h2 className="text-xl font-semibold mb-4 flex items-center">
                 <Truck className="w-5 h-5 mr-2 text-blue-500" />
-                Thông tin giao hàng
+                Delivery information
               </h2>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
