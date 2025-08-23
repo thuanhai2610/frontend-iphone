@@ -20,12 +20,12 @@ export default function Header() {
   const [user, setUser] = useState<UserData | null>(null)
   const { getTotalItems } = useCart()
   const totalItems = getTotalItems()
-      const username = typeof window !== 'undefined' ? localStorage.getItem('username') : null
-
-
+  const username = typeof window !== 'undefined' ? localStorage.getItem('username') : null
+   
   useEffect(() => {
     const checkAuthStatus = () => {
-      const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null
+         const urlParams = new URLSearchParams(window.location.search);
+      const token = typeof window !== 'undefined' ? localStorage.getItem('token') || urlParams.get('token') : null
       if (token ) {
         try {
           setIsLoggedIn(true)
@@ -58,11 +58,7 @@ export default function Header() {
       setIsLoggedIn(false)
       setUser(null)
       setIsUserMenuOpen(false)
-      
-      // Dispatch custom event to notify other components
       window.dispatchEvent(new Event('authStateChange'))
-      
-      // Redirect to home page
       window.location.href = '/'
     }
   }
@@ -71,15 +67,12 @@ export default function Header() {
     <header className="bg-white shadow-lg sticky top-0 z-50">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
-          {/* Logo */}
           <Link href="/" className="flex items-center space-x-2">
             <div className="bg-blue-600 text-white p-2 rounded-lg">
               <span className="font-bold text-xl">iP</span>
             </div>
             <span className="text-xl font-bold text-gray-800">iPhone Store</span>
           </Link>
-
-          {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center space-x-8">
             <Link href="/" className="text-gray-700 hover:text-blue-600 font-medium">
               Home

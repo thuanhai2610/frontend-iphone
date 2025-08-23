@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import axios from 'axios';
+import toast from 'react-hot-toast';
 
 export const useCart = () => {
   const [cartLoading, setCartLoading] = useState<string | null>(null);
@@ -23,7 +24,13 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
           }
         }
       );
-      return res.data; 
+      const data =  res.data; 
+      if(data.success = false || data.statusCode === 400 ){
+        toast.error(data.message || 'Add Error!')
+      } else {
+      toast.success(`Added ${quantity} products in cart!`);
+
+      }
     } catch (error: any) {
       throw error; 
     } finally {

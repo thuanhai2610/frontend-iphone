@@ -2,89 +2,57 @@
 
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { ChevronDown, SlidersHorizontal, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ErrorView from '@/components/Error';
 import { useProducts } from '@/hooks/useProduct';
 import { usePagination } from '@/hooks/usePagination';
-import { FilterSection } from '@/components/FilterSection';
-import { RadioFilterSection } from '@/components/RadioFilterSection';
-import { ViewModeToggle } from '@/components/ViewModeToggle';
 import { ProductsDisplay } from '@/components/ProductDisplay';
-import { Product } from '@/lib/types';
 
-// Custom CSS for smooth skeleton animation
-const skeletonStyles = `
-  @keyframes softPulse {
-    0% { opacity: 0.6; transform: scale(0.98); }
-    50% { opacity: 0.9; transform: scale(1); }
-    100% { opacity: 0.6; transform: scale(0.98); }
+import SkeletonLoader from '@/components/ui/SkeletonLoader';
+import LoadingOverlay from '@/components/ui/LoadingOverlay';
+import EmptyState from '@/components/ui/EmptyState';
+import ProductsHeader from './ProductHeader';
+import { categoryOptions, colors, getCategoryLabel, storages } from '@/hooks/productCategories';
+import ProductsSidebar from './ProductSlidebar';
+import ProductsToolbar from './ProductToolbar';
+import ProductsPagination from './ProductPagination';
+
+interface Filters {
+  category: string;
+  name: string;
+  color: string;
+  storage: string;
+  sort: 'asc' | 'desc';
+}
+
+const animationStyles = `
+  @keyframes slideUp {
+    from { 
+      opacity: 0; 
+      transform: translateY(20px); 
+    }
+    to { 
+      opacity: 1; 
+      transform: translateY(0); 
+    }
   }
-  .skeleton-pulse {
-    animation: softPulse 2s ease-in-out infinite;
-  }
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  .fade-in {
-    animation: fadeIn 0.5s ease-out forwards;
+  
+  .slide-up {
+    animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
 `;
-
-const SkeletonLoader = ({ viewMode }: { viewMode: 'grid' | 'list' }) => {
-  const skeletonCount = 6;
-
-  return (
-    <>
-      <style>{skeletonStyles}</style>
-      <div
-        className={`skeleton-pulse ${
-          viewMode === 'grid'
-            ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6'
-            : 'space-y-4'
-        }`}
-      >
-        {Array.from({ length: skeletonCount }).map((_, index) => (
-          <div
-            key={index}
-            className={`bg-white rounded-lg shadow-sm border border-gray-200 p-4 ${
-              viewMode === 'grid' ? 'h-80' : 'h-32 flex gap-4'
-            }`}
-          >
-            {viewMode === 'grid' ? (
-              <>
-                <div className="h-40 w-full bg-gray-200 rounded-md mb-4"></div>
-                <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
-                <div className="h-4 bg-gray-200 rounded w-1/2"></div>
-              </>
-            ) : (
-              <>
-                <div className="h-24 w-24 bg-gray-200 rounded-md"></div>
-                <div className="flex-1 space-y-3">
-                  <div className="h-4 bg-gray-200 rounded w-1/2"></div>
-                  <div className="h-4 bg-gray-200 rounded w-3/4"></div>
-                </div>
-              </>
-            )}
-          </div>
-        ))}
-      </div>
-    </>
-  );
-};
 
 export default function ProductsContent() {
   const searchParams = useSearchParams();
   const categoryParam = searchParams?.get('category') || '';
 
-  const [filters, setFilters] = useState({
+  const [filters, setFilters] = useState<Filters>({
     category: categoryParam,
     name: '',
     color: '',
     storage: '',
-    sort: '' as 'asc' | 'desc',
+    sort: 'asc' ,
   });
 
   const [searchInput, setSearchInput] = useState('');
@@ -98,10 +66,12 @@ export default function ProductsContent() {
     currentPage,
     limit,
     filters.name,
+    filters.category,
     filters.color,
     filters.storage,
-    filters.sort
+    filters.sort 
   );
+
   useEffect(() => {
     const timer = setTimeout(() => {
       setFilters((prev) => ({ ...prev, name: searchInput.trim() }));
@@ -112,7 +82,7 @@ export default function ProductsContent() {
   useEffect(() => {
     resetPagination();
     setIsMinLoading(true);
-    const minLoadingTimer = setTimeout(() => setIsMinLoading(false), 800); 
+    const minLoadingTimer = setTimeout(() => setIsMinLoading(false), 1000); 
     return () => clearTimeout(minLoadingTimer);
   }, [filters, resetPagination]);
 
@@ -123,109 +93,20 @@ export default function ProductsContent() {
   useEffect(() => {
     if (loading) {
       setIsMinLoading(true);
-      const timer = setTimeout(() => setIsMinLoading(false), 800);
+      const timer = setTimeout(() => setIsMinLoading(false), 1000);
       return () => clearTimeout(timer);
     } else {
-      setIsMinLoading(false);
+      const timer = setTimeout(() => setIsMinLoading(false), 300);
+      return () => clearTimeout(timer);
     }
   }, [loading]);
 
-  const updateFilter = (key: keyof typeof filters, value: string) => {
+  const updateFilter = (key: keyof Filters, value: string) => {
     if (key === 'name') {
       setSearchInput(value);
     } else {
       setFilters((prev) => ({ ...prev, [key]: value }));
     }
-  };
-
-  const filteredProducts = products.filter(
-    (product: Product) => !filters.category || product.category === filters.category
-  );
-
-  const categories = [...new Set(products.map((p: Product) => p.category))].filter(
-    Boolean
-  ) as string[];
-  const colors = ['White', 'Black', 'Yellow', 'Silver'];
-  const storages = ['128GB', '256GB', '512GB', '1TB'];
-
-  // Pagination component
-  const Pagination = () => {
-    if (!totalPages || totalPages <= 1) return null;
-
-    const pageNumbers = [];
-    const maxVisiblePages = 5;
-
-    let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
-    let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
-
-    if (endPage - startPage < maxVisiblePages - 1) {
-      startPage = Math.max(1, endPage - maxVisiblePages + 1);
-    }
-
-    for (let i = startPage; i <= endPage; i++) {
-      pageNumbers.push(i);
-    }
-
-    return (
-      <div className="flex items-center justify-center gap-2 mt-8">
-        <button
-          onClick={() => setCurrentPage(currentPage - 1)}
-          disabled={currentPage === 1 || loading}
-          className="flex items-center gap-1 px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 hover:text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          <ChevronLeft className="w-4 h-4" />
-          Before
-        </button>
-
-        {startPage > 1 && (
-          <>
-            <button
-              onClick={() => setCurrentPage(1)}
-              className="px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50"
-            >
-              1
-            </button>
-            {startPage > 2 && <span className="px-2 text-gray-500">...</span>}
-          </>
-        )}
-
-        {pageNumbers.map((page) => (
-          <button
-            key={page}
-            onClick={() => setCurrentPage(page)}
-            disabled={loading}
-            className={`px-3 py-2 text-sm font-medium rounded-md border ${
-              currentPage === page
-                ? 'bg-blue-600 text-white border-blue-600'
-                : 'text-gray-700 bg-white border-gray-300 hover:bg-gray-50'
-            } disabled:opacity-50 disabled:cursor-not-allowed`}
-          >
-            {page}
-          </button>
-        ))}
-
-        {endPage < totalPages && (
-          <>
-            {endPage < totalPages - 1 && <span className="px-2 text-gray-500">...</span>}
-            <button
-              onClick={() => setCurrentPage(totalPages)}
-              className="px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50"
-            >
-              {totalPages}
-            </button>
-          </>
-        )}
-
-        <button
-          onClick={() => setCurrentPage(currentPage + 1)}
-          disabled={currentPage === totalPages || loading}
-          className="flex items-center gap-1 px-3 py-2 text-sm font-medium text-gray-500 bg-white border border-gray-300 rounded-md hover:bg-gray-50 hover:text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          After
-          <ChevronRight className="w-4 h-4" />
-        </button>
-      </div>
-    );
   };
 
   if (error) {
@@ -234,134 +115,69 @@ export default function ProductsContent() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <Header />
-      <div className="container mx-auto px-4 py-8">
-        <h1 className="text-3xl font-bold mb-2">{filters.category || 'All products'}</h1>
-        <p className="text-gray-600 mb-6">Explore the iPhone collection with the most advanced technology</p>
+    <>
+      <style>{animationStyles}</style>
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+        <Header />
+        <div className="container mx-auto px-4 py-8">
+          
+          <ProductsHeader categoryLabel={getCategoryLabel(filters.category)} />
 
-        <div className="flex flex-col lg:flex-row gap-8">
-          <div className={`lg:w-64 ${showFilters ? 'block' : 'hidden lg:block'}`}>
-            <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="font-semibold text-gray-900">Filter</h3>
-                <button
-                  onClick={() => setShowFilters(false)}
-                  className="lg:hidden text-gray-500"
-                >
-                  ✕
-                </button>
+          <div className="flex flex-col lg:flex-row gap-8">
+            
+            <ProductsSidebar
+              showFilters={showFilters}
+              setShowFilters={setShowFilters}
+              searchInput={searchInput}
+              filters={filters}
+              updateFilter={updateFilter}
+              categoryOptions={categoryOptions}
+              colors={colors}
+              storages={storages}
+            />
+            <div className="flex-1 relative">
+              
+              <LoadingOverlay 
+                isVisible={(isMinLoading || loading) && products.length === 0} 
+              />
+              <ProductsToolbar
+                setShowFilters={setShowFilters}
+                totalProducts={totalProducts}
+                productsLength={products.length}
+                currentPage={currentPage}
+                totalPages={totalPages}
+                filters={filters}
+                updateFilter={updateFilter}
+                viewMode={viewMode}
+                setViewMode={setViewMode}
+              />
+              <div className="relative transition-all duration-500">
+                {(isMinLoading || loading) && products.length === 0 ? (
+                  <SkeletonLoader viewMode={viewMode} />
+                ) : products.length === 0 ? (
+                  <EmptyState />
+                ) : (
+                  <div className="slide-up">
+                    <ProductsDisplay
+                      products={products}
+                      viewMode={viewMode}
+                      isLoading={isMinLoading}
+                    />
+                  </div>
+                )}
               </div>
 
-              <FilterSection title="Search">
-                <input
-                  type="text"
-                  value={searchInput}
-                  onChange={(e) => updateFilter('name', e.target.value)}
-                  placeholder="Search by product name"
-                  className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-              </FilterSection>
-
-              <RadioFilterSection
-                title="Category"
-                options={['', ...categories]}
-                labels={['All', ...categories]}
-                selected={filters.category}
-                onChange={(value) => updateFilter('category', value)}
-                name="category"
-              />
-
-              <RadioFilterSection
-                title="Color"
-                options={['', ...colors]}
-                labels={['All', ...colors]}
-                selected={filters.color}
-                onChange={(value) => updateFilter('color', value)}
-                name="color"
-              />
-
-              <RadioFilterSection
-                title="Storage"
-                options={['', ...storages]}
-                labels={['All', ...storages]}
-                selected={filters.storage}
-                onChange={(value) => updateFilter('storage', value)}
-                name="storage"
+              <ProductsPagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                loading={loading}
+                onPageChange={setCurrentPage}
               />
             </div>
-          </div>
-
-          <div className="flex-1 relative">
-            {/* Loading Overlay */}
-            {(isMinLoading || loading) && filteredProducts.length === 0 && (
-              <div className="absolute inset-0 bg-gray-50/70 flex items-center justify-center z-10 transition-opacity duration-500">
-                <div className="flex flex-col items-center">
-                  <Loader2 className="w-8 h-8 text-blue-600 animate-spin [animation-duration:1.5s]" />
-                  <span className="mt-2 text-gray-600">Loading products...</span>
-                </div>
-              </div>
-            )}
-
-            <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-4">
-                <button
-                  onClick={() => setShowFilters(true)}
-                  className="lg:hidden flex items-center gap-2 text-gray-700 hover:text-blue-600"
-                >
-                  <SlidersHorizontal className="w-5 h-5" />
-                  <span>Filter</span>
-                </button>
-                <span>
-                  {totalProducts ? `${totalProducts} product` : `${filteredProducts.length} product`}
-                  {totalPages && (
-                    <span className="text-gray-500 ml-2">
-                      (Page {currentPage}/{totalPages})
-                    </span>
-                  )}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-4">
-                <div className="relative">
-                  <select
-                    value={filters.sort}
-                    onChange={(e) => updateFilter('sort', e.target.value)}
-                    className="appearance-none bg-white border border-gray-300 rounded-md px-4 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  >
-                    <option value="asc">Low price → high</option>
-                    <option value="desc">High → low price</option>
-                  </select>
-                  <ChevronDown className="absolute right-2 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
-                </div>
-
-                <ViewModeToggle viewMode={viewMode} setViewMode={setViewMode} />
-              </div>
-            </div>
-
-            <div className="relative transition-opacity duration-500">
-              {(isMinLoading || loading) && filteredProducts.length === 0 ? (
-                <SkeletonLoader viewMode={viewMode} />
-              ) : filteredProducts.length === 0 ? (
-                <div className="text-center text-gray-500 py-8 fade-in">
-                  No products were found matching the filter.
-                </div>
-              ) : (
-                <div className="fade-in">
-                  <ProductsDisplay
-                    products={filteredProducts}
-                    viewMode={viewMode}
-                    isLoading={isMinLoading}
-                  />
-                </div>
-              )}
-            </div>
-
-            <Pagination />
           </div>
         </div>
+        <Footer />
       </div>
-      <Footer />
-    </div>
+    </>
   );
 }

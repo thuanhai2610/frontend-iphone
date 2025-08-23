@@ -51,8 +51,6 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
         setProvinces(Object.values(provincesData));
         setDistricts(Object.values(districtsData));
         setWards(Object.values(wardsData));
-
-        
         if (formData.city) {
           const province = Object.values(provincesData).find((p: any) => p.name === formData.city);
           setSelectedProvince(province);
@@ -195,7 +193,6 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
       onClick={handleOverlayClick}
     >
       <div className="bg-white rounded-3xl shadow-2xl max-w-3xl w-full max-h-[95vh] overflow-hidden">
-        {/* Header */}
         <div className="sticky top-0 bg-gradient-to-br from-blue-600 via-purple-600 to-indigo-700 px-8 py-6">
           <div className="flex justify-between items-center">
             <div>
@@ -224,8 +221,6 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
                 <span>{error}</span>
               </div>
             )}
-
-            {/* Avatar Upload Section */}
             <div className="mb-10 text-center">
               <div className="relative inline-block group">
                 <div className="relative">
@@ -263,17 +258,13 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
                 <p className="text-xs text-gray-400 mt-1">Supports JPG, PNG (Max 5MB)</p>
               </div>
             </div>
-
-            {/* Form Fields */}
             <div className="space-y-8">
-              {/* Personal Information Section */}
               <div>
                 <h3 className="text-lg font-semibold text-gray-900 mb-6 flex items-center">
                   <div className="w-2 h-6 bg-gradient-to-b from-blue-500 to-indigo-600 rounded-full mr-3"></div>
                   Personal Information
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {/* Username */}
                   <div className="space-y-2">
                     <label htmlFor="username" className="block text-sm font-semibold text-gray-700">
                       Username *
@@ -289,8 +280,6 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
                       required
                     />
                   </div>
-
-                  {/* Full Name */}
                   <div className="space-y-2">
                     <label htmlFor="fullName" className="block text-sm font-semibold text-gray-700">
                       Full Name
@@ -305,8 +294,6 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
                       placeholder="Enter your full name"
                     />
                   </div>
-
-                  {/* Phone */}
                   <div className="space-y-2 md:col-span-2">
                     <label htmlFor="phone" className="block text-sm font-semibold text-gray-700">
                       Phone Number
@@ -323,15 +310,12 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
                   </div>
                 </div>
               </div>
-
-              {/* Location Information Section */}
               <div>
                 <h3 className="text-lg font-semibold text-gray-900 mb-6 flex items-center">
                   <div className="w-2 h-6 bg-gradient-to-b from-purple-500 to-pink-600 rounded-full mr-3"></div>
                   Location Information
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  {/* City */}
                   <div className="space-y-2">
                     <label htmlFor="city" className="block text-sm font-semibold text-gray-700">
                       Province/City
@@ -349,8 +333,6 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
                       ))}
                     </select>
                   </div>
-
-                  {/* District */}
                   <div className="space-y-2">
                     <label htmlFor="district" className="block text-sm font-semibold text-gray-700">
                       District
@@ -369,8 +351,6 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
                       ))}
                     </select>
                   </div>
-
-                  {/* Ward */}
                   <div className="space-y-2">
                     <label htmlFor="ward" className="block text-sm font-semibold text-gray-700">
                       Ward
@@ -390,8 +370,6 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
                     </select>
                   </div>
                 </div>
-
-                {/* Address */}
                 <div className="mt-6 space-y-2">
                   <label htmlFor="address" className="block text-sm font-semibold text-gray-700">
                     Detailed Address
@@ -408,8 +386,6 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
                 </div>
               </div>
             </div>
-
-            {/* Action Buttons */}
             <div className="flex flex-col sm:flex-row justify-end gap-4 mt-10 pt-8 border-t border-gray-200">
               <button
                 type="button"

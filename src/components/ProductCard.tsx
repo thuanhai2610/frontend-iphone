@@ -64,8 +64,6 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                 className="object-cover group-hover:scale-110 transition-transform duration-500"
                 onError={(e) => (e.currentTarget.src = 'https://via.placeholder.com/300x300?text=No+Image')}
               />
-              
-              {/* Overlay for out of stock */}
               {totalStock === 0 && (
                 <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
                   <div className="bg-red-500 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-lg">
@@ -88,7 +86,6 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
               onError={(e) => (e.currentTarget.src = 'https://via.placeholder.com/300x300?text=No+Image')}
             />
             
-            {/* Overlay for out of stock */}
             {totalStock === 0 && (
               <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
                 <div className="bg-red-500 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-lg">
@@ -96,7 +93,6 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                 </div>
               </div>
             )}
-            {/* Overlay for non-authenticated users */}
             <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
               <div className="bg-blue-500 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-lg">
                 Login Required
@@ -117,15 +113,11 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             </span>
           )}
         </div>
-
-        {/* Stock warning */}
         {totalStock <= 5 && totalStock > 0 && (
           <span className="absolute top-3 right-3 bg-gradient-to-r from-orange-500 to-orange-600 text-white px-3 py-1 rounded-full text-xs font-semibold shadow-lg">
             Still {totalStock}
           </span>
         )}
-
-        {/* Quick Actions */}
         <div className="absolute bottom-3 right-3 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0">
           <div className="flex gap-2">
             <button
@@ -145,10 +137,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           </div>
         </div>
       </div>
-
-      {/* Content Section */}
       <div className="p-4 space-y-3">
-        {/* Category */}
         <div className="flex items-center justify-between">
           <span className="inline-flex items-center bg-blue-50 text-blue-700 text-xs font-medium px-2.5 py-1 rounded-full">
             {product.category}
@@ -158,15 +147,11 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             <span className="text-xs text-gray-500">4.5</span>
           </div>
         </div>
-
-        {/* Product Name */}
         <Link href={`/items/${product._id}`}>
           <h3 className="font-semibold text-gray-900 hover:text-blue-600 transition-colors line-clamp-2 text-sm leading-5">
             {product.name}
           </h3>
         </Link>
-
-        {/* Specifications */}
         <div className="bg-gray-50 rounded-lg p-3 space-y-1.5">
           <div className="grid grid-cols-2 gap-2 text-xs">
             <div className="flex items-center gap-1.5">
@@ -187,8 +172,6 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             </div>
           </div>
         </div>
-
-        {/* Colors */}
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-xs text-gray-500 font-medium">Color:</span>
           {product.varian.slice(0, 4).map((variant) => (
@@ -205,8 +188,6 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             </span>
           )}
         </div>
-
-        {/* Price & Actions */}
         <div className="flex items-center justify-between pt-2 border-t border-gray-100">
           <div className="space-y-1">
             <div className="text-lg font-bold text-gray-900">
@@ -218,7 +199,6 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
               </div>
             )}
           </div>
-          
           <button
             onClick={() => transitionTo(`/items/${product._id}`)}
             disabled={isTransitioning || totalStock === 0 || !isAuthenticated}

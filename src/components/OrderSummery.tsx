@@ -28,7 +28,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
  const handlePaymentSubmit = async () => {
   const token = localStorage.getItem("token");
   if (!token) {
-    toast.error("Vui lòng đăng nhập để tiếp tục!");
+    toast.error("Please login to continue!");
     return;
   }
 
@@ -50,19 +50,19 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
 
     const result = await response.json();
     if (result.success === false) {
-      toast.error(result.message || "Thanh toán thất bại");
+      toast.error(result.message || "Payment failed");
       return;
     }
     if (paymentMethod === "VN PAY" && result.payment.paymentUrl) {
       window.location.href = result.payment.paymentUrl; 
     } else {
-      toast.success(result.message || "Thanh toán thành công!");
+      toast.success(result.message || "Payment successful!");
       setCustomAmount("");
       router.push("/checkout"); 
     }
   } catch (error) {
     console.error("Payment error:", error);
-    toast.error("Có lỗi xảy ra khi thanh toán. Vui lòng thử lại!");
+    toast.error("An error occurred while making payment. Please try again!");
   } finally {
     setPaymentSubmitting(false);
   }

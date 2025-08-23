@@ -18,8 +18,6 @@ export default function VerifyOTPPage() {
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
   const router = useRouter();
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3001';
-
-  // Countdown timer
   useEffect(() => {
     if (timeLeft > 0) {
       const timer = setTimeout(() => setTimeLeft(timeLeft - 1), 1000);
@@ -43,7 +41,6 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
     setOtp(newOtp);
     setError('');
 
-    // Auto focus next input
     if (value && index < 5) {
       inputRefs.current[index + 1]?.focus();
     }
@@ -75,13 +72,13 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
     e.preventDefault();
     
     if (!email.trim()) {
-      setError('Vui lòng nhập email');
+      setError('Please enter email');
       return;
     }
 
     const otpCode = otp.join('');
     if (otpCode.length !== 6) {
-      setError('Vui lòng nhập đầy đủ mã OTP');
+      setError('Please enter full OTP code');
       return;
     }
 

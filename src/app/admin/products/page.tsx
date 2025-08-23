@@ -12,6 +12,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
 export default function AdminProducts() {
   const [searchTerm, setSearchTerm] = useState('')
   const [colorFilter, setColorFilter] = useState('')
+  const [category, setCategory] = useState('')
   const [storageFilter, setStorageFilter] = useState('')
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc')
   const [currentPage, setCurrentPage] = useState(1)
@@ -20,12 +21,14 @@ export default function AdminProducts() {
     currentPage,
     limit,
     searchTerm,
+    category,
     colorFilter,
     storageFilter,
     sortOrder
   )
   const filterOptions = useMemo(() => {
     const colors = new Set<string>()
+    const categories = new Set<string>()
     const storages = new Set<string>()
     
     products.forEach(product => {
@@ -85,6 +88,9 @@ export default function AdminProducts() {
     switch (filterType) {
       case 'search':
         setSearchTerm(value)
+        break
+         case 'category':
+        setCategory(value)
         break
       case 'color':
         setColorFilter(value)
@@ -154,6 +160,7 @@ export default function AdminProducts() {
                 className="w-full pl-10 pr-4 py-3 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-white placeholder-gray-400 transition-all duration-200"
               />
             </div>
+  
             <div className="relative">
               <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
               <select
@@ -194,8 +201,6 @@ export default function AdminProducts() {
             </div>
           </div>
         </div>
-
-        {/* Products Table */}
         <div className="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden shadow-2xl">
           <div className="overflow-x-auto">
             <table className="w-full">

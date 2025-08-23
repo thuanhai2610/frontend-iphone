@@ -49,12 +49,16 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
 
       if (response.ok) {
         const updatedCart = await response.json();
-        setCart(updatedCart);
-        toast.success(
+           if(updatedCart.success === false || updatedCart.statusCode === 404){
+          toast.error(updatedCart.message || 'Failed to updated!')
+        }else {
+           toast.success(
           action === "increment"
             ? "Increase the number of successful products!"
             : "Descrement the number of successful products!"
         );
+        setCart(updatedCart)
+        }
       } else {
         const errorData = await response.json();
         setError(errorData.message || "Failed to update quantity");

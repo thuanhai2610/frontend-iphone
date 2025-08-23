@@ -34,14 +34,14 @@ export const ProductList: React.FC<ProductListProps> = ({ page = 1, limit = 4 })
           onClick={() => window.location.reload()}
           className="bg-red-600 text-white px-4 py-1.5 rounded-lg hover:bg-red-700"
         >
-          Thử lại
+          Retry
         </button>
       </div>
     )
   }
 
   if (products.length === 0) {
-    return <div className="text-center py-8 text-gray-500">Không có sản phẩm nào.</div>
+    return <div className="text-center py-8 text-gray-500">Not found product</div>
   }
 
   return (

@@ -14,8 +14,8 @@ export const ProductsDisplay = ({
     return (
       <div className="text-center py-12">
         <div className="text-gray-400 text-6xl mb-4">📱</div>
-        <h3 className="text-xl font-semibold text-gray-900 mb-2">Không tìm thấy sản phẩm</h3>
-        <p className="text-gray-600">Thử thay đổi bộ lọc để xem thêm sản phẩm</p>
+        <h3 className="text-xl font-semibold text-gray-900 mb-2">No products found</h3>
+        <p className="text-gray-600">Try changing filters to see more products</p>
       </div>
     );
   }

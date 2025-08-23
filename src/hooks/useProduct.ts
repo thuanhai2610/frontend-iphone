@@ -20,6 +20,7 @@ export function useProducts(
   page: number, 
   limit: number, 
   name?: string, 
+  category?: string, 
   color?: string, 
   storage?: string, 
   sort?: 'asc' | 'desc'
@@ -28,23 +29,25 @@ export function useProducts(
   const buildApiUrl = useCallback((currentPage: number) => {
     const params: any = { page: currentPage, limit };
     if (name?.trim()) params.name = name.trim();
+    if (category?.trim()) params.category = category.trim();
     if (color) params.color = color;
     if (storage) params.storage = storage;
     if (sort) params.sort = sort;
     
     return `${API_BASE_URL}/product/all?${new URLSearchParams(params).toString()}`;
-  }, [limit, name, color, storage, sort]);
+  }, [limit, name, category, color, storage, sort]);
 
   
   const swrKey = useMemo(() => {
     const params: any = { page, limit };
     if (name?.trim()) params.name = name.trim();
+    if (category?.trim()) params.category = category.trim();
     if (color) params.color = color;
     if (storage) params.storage = storage;
     if (sort) params.sort = sort;
     
     return `products-${JSON.stringify(params)}`;
-  }, [page, limit, name, color, storage, sort]);
+  }, [page, limit, name,category, color, storage, sort]);
 
   
   const { data, error, mutate, isLoading } = useSWR(

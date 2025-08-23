@@ -114,7 +114,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3
 
     try {
       await addToCartAPI(product._id, selectedVariant.color, quantity);
-      toast.success(`Added ${quantity} products in cart!`);
+      
     } catch (error: any) {
       console.error("Error adding to cart:", error);
       toast.error("An error occurred while adding to cart!");

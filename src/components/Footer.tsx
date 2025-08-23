@@ -16,7 +16,7 @@ export default function Footer() {
               <span className="text-xl font-bold">iPhone Store</span>
             </div>
             <p className="text-gray-400 mb-4">
-              Cửa hàng iPhone uy tín hàng đầu Việt Nam. Chuyên cung cấp các sản phẩm Apple chính hãng với giá tốt nhất.
+             The most prestigious iPhone store in Vietnam. Specializing in providing genuine Apple products at the best prices.
             </p>
             <div className="flex space-x-4">
               <a href="https://www.facebook.com/thuanhai2610/" className="text-gray-400 hover:text-white transition-colors">
@@ -33,39 +33,37 @@ export default function Footer() {
 
           {/* Quick Links */}
           <div>
-            <h3 className="text-lg font-semibold mb-4">Liên kết nhanh</h3>
+            <h3 className="text-lg font-semibold mb-4">Quick link</h3>
             <ul className="space-y-2">
               <li>
                 <Link href="/" className="text-gray-400 hover:text-white transition-colors">
-                  Trang chủ
+                 Home page
                 </Link>
               </li>
               <li>
                 <Link href="/products" className="text-gray-400 hover:text-white transition-colors">
-                  Sản phẩm
+                  Products
                 </Link>
               </li>
               <li>
                 <Link href="/about" className="text-gray-400 hover:text-white transition-colors">
-                  Về chúng tôi
+                  About us
                 </Link>
               </li>
               <li>
                 <Link href="/contact" className="text-gray-400 hover:text-white transition-colors">
-                  Liên hệ
+                  Contact
                 </Link>
               </li>
               <li>
                 <Link href="/warranty" className="text-gray-400 hover:text-white transition-colors">
-                  Bảo hành
+                  Guarantee
                 </Link>
               </li>
             </ul>
           </div>
-
-          {/* Products */}
           <div>
-            <h3 className="text-lg font-semibold mb-4">Sản phẩm</h3>
+            <h3 className="text-lg font-semibold mb-4">Product</h3>
             <ul className="space-y-2">
               <li>
                 <Link href="/products?category=iPhone 15" className="text-gray-400 hover:text-white transition-colors">
@@ -84,7 +82,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link href="/accessories" className="text-gray-400 hover:text-white transition-colors">
-                  Phụ kiện
+                  Accessory
                 </Link>
               </li>
             </ul>
@@ -92,7 +90,7 @@ export default function Footer() {
 
           {/* Contact Info */}
           <div>
-            <h3 className="text-lg font-semibold mb-4">Thông tin liên hệ</h3>
+            <h3 className="text-lg font-semibold mb-4">Contact information</h3>
             <div className="space-y-4">
               <div className="flex items-start space-x-3">
                 <MapPin className="w-5 h-5 text-blue-600 mt-1 flex-shrink-0" />
@@ -126,13 +124,13 @@ export default function Footer() {
             </p>
             <div className="flex space-x-6 mt-4 md:mt-0">
               <Link href="/privacy" className="text-gray-400 hover:text-white text-sm transition-colors">
-                Chính sách bảo mật
+                Privacy policy
               </Link>
               <Link href="/terms" className="text-gray-400 hover:text-white text-sm transition-colors">
-                Điều khoản sử dụng
+                Terms of use
               </Link>
               <Link href="/refund" className="text-gray-400 hover:text-white text-sm transition-colors">
-                Chính sách đổi trả
+                Return policy
               </Link>
             </div>
           </div>
